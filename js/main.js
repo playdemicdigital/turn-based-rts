@@ -238,6 +238,7 @@ async function start(data = {}) {
   window.addEventListener('resize', () => { app.view?.resize(); if (!app.match && app.screen === 'home' && !$('screen').hidden) app.go('home'); });
   window.addEventListener('orientationchange', () => setTimeout(() => app.view?.resize(), 250));
   document.addEventListener('contextmenu', (e) => e.preventDefault());
+  document.addEventListener('gesturestart', (e) => e.preventDefault());      // no page zoom by pinching on a phone
   app.loading(null);
   const room = /[?&]room=([A-Za-z0-9]{4,8})/.exec(location.search);
   if (room && !app.onlineBlocked()) { app.go('home'); app.joinRoom(room[1].toUpperCase()); } else app.go('home');

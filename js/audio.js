@@ -6,7 +6,10 @@ let ctx = null, sfxGain = null;
 let manifest = { sfx: {}, music: {} };
 let volume = { sfx: 0.8, music: 0.5 };
 const buffers = new Map();            // file -> AudioBuffer (or a promise of one)
-const tracks = {};                    // name -> HTMLAudioElement
+// One <audio> element plays whichever piece of music is wanted. A phone only lets an element
+// start from a tap, and then lets that same element go on to another file; a separate element
+// for each piece would stay silent when the game changes music by itself.
+let player = null;
 const lastAt = new Map();
 let wanted = null, playing = null, unlocked = false;
 const DIR = 'assets/audio/';
@@ -18,11 +21,6 @@ export async function initAudio() {
     const res = await fetch(`${DIR}manifest.json`);
     if (res.ok) manifest = { sfx: {}, music: {}, ...(await res.json()) };
   } catch { /* no recordings: the blips cover it */ }
-  for (const [name, file] of Object.entries(manifest.music || {})) {
-    const el = new Audio();
-    el.src = DIR + file; el.loop = true; el.preload = 'none'; el.volume = 0.5 * volume.music;
-    tracks[name] = el;
-  }
 }
 
 /** Call from a tap handler: browsers only let sound start from one. */
@@ -33,7 +31,15 @@ export function unlockAudio() {
     sfxGain = ctx.createGain(); sfxGain.gain.value = volume.sfx; sfxGain.connect(ctx.destination);
     if (ctx.state === 'suspended') ctx.resume();
     unlocked = true;
-    music(wanted, true);
+    player = new Audio();
+    player.loop = true; player.preload = 'auto';
+    const first = manifest.music?.[wanted] || Object.values(manifest.music || {})[0];
+    if (first) {
+      // start it inside this tap (silently if no music is wanted yet), then hand over to music()
+      player.src = DIR + first; player.muted = true;
+      const ready = () => { player.muted = false; playing = null; music(wanted, true); };
+      player.play().then(() => { player.pause(); ready(); }, ready);
+    }
     // decode the sounds used most so the first tap is not late
     for (const name of ['ui_tap', 'select', 'move', 'hit', 'attack_sword', 'turn_start']) load(name);
   } catch { /* no audio on this device */ }
@@ -82,24 +88,26 @@ export function sfx(name, vol = 1) {
 
 export function music(name, force = false) {
   wanted = name;
-  if (!unlocked) return;
+  if (!unlocked || !player) return;
   if (playing === name && !force) return;
-  for (const [n, el] of Object.entries(tracks)) if (n !== name) { el.pause(); }
   playing = name;
-  const el = tracks[name];
-  if (!el || volume.music <= 0) return;
-  el.volume = 0.5 * volume.music;
-  el.play().catch(() => {});
+  const file = manifest.music?.[name];
+  if (!file || volume.music <= 0) { player.pause(); return; }
+  if (!player.src.endsWith(DIR + file)) player.src = DIR + file;
+  player.volume = 0.5 * volume.music;
+  player.play().catch(() => {});
 }
 
 export function setVolumes(v) {
   volume = { ...volume, ...v };
   if (sfxGain) sfxGain.gain.value = volume.sfx;
-  for (const el of Object.values(tracks)) el.volume = 0.5 * volume.music;
-  if (volume.music <= 0) { for (const el of Object.values(tracks)) el.pause(); playing = null; } else music(wanted, true);
+  if (!player) return;
+  player.volume = 0.5 * volume.music;
+  if (volume.music <= 0) player.pause(); else if (player.paused) music(wanted, true);
 }
 
 /** Stop the music while the app is in the background. */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { for (const el of Object.values(tracks)) el.pause(); } else if (unlocked && playing) music(playing, true);
+  if (!player) return;
+  if (document.hidden) player.pause(); else if (unlocked && playing) music(playing, true);
 });
