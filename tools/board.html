@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<title>Hexmarch board test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="view"></canvas><div id="labels"></div>
+<script type="module">
+// Draws a battlefield without the game around it, for checking the look.
+//   tools/board.html#mode=conquest&seed=5&me=0&zoom=24&show=reach
+import { createGame, reachable, unitsOf } from './js/sim/game.js';
+import { botHero } from './js/sim/progression.js';
+import { BANNERS } from './js/sim/data.js';
+import { ensureModels, SCENERY } from './js/render/assets.js';
+import { BattleView } from './js/render/view.js';
+const args = Object.fromEntries(location.hash.slice(1).split('&').map((p) => p.split('=')));
+const mode = args.mode || 'skirmish';
+const pick = mode === 'conquest' ? [['knight', 'ranger'], ['berserker', 'shaman']] : [['knight', 'ranger', 'mage', 'cleric'], ['berserker', 'rogue', 'shaman', 'engineer']];
+const state = createGame({ mode, seed: Number(args.seed) || 1, players: [{ name: 'A', banner: 'kingdom', heroes: pick[0].map((t) => botHero(t, 5)) }, { name: 'B', banner: 'horde', heroes: pick[1].map((t) => botHero(t, 5)) }] });
+const names = [...SCENERY, ...state.units.map((u) => u.type), ...BANNERS.kingdom.troops, ...BANNERS.horde.troops];
+await ensureModels(names);
+const view = new BattleView(document.getElementById('view'), document.getElementById('labels'), { shadows: args.shadows !== '0' });
+view.load(state, Number(args.me) || 0);
+view.sync(state);
+if (args.zoom) view.cam.dist = Number(args.zoom);
+if (args.center) view.cam.target.copy(view.world.center);
+if (args.show) {
+  const u = unitsOf(state, Number(args.me) || 0)[0];
+  view.highlight('reach', [...reachable(state, u).values()].filter((n) => n.stop));
+  view.highlight('select', [[u.q, u.r]]);
+  const foe = unitsOf(state, 1)[0];
+  view.highlight('attack', [[foe.q, foe.r]]);
+}
+window.view = view; window.state = state;
+setTimeout(() => { document.title = 'ready'; }, 1500);
+</script>
+</body>
+</html>

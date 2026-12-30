@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hexmarch</title>
+<meta name="claude:search" content="Hexmarch is a 3D turn-based fantasy strategy game for phones. You lead knights, archers, mages, orcs and goblins across floating hexagon islands in two modes, squad Skirmish and village-capturing Conquest, against bots or a friend online. Heroes gain levels, skills and looted gear between battles. Hex tactics RPG, turn-based strategy.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f1624">
+<meta name="description" content="Hexmarch: turn-based fantasy battles on floating hexagon islands. Skirmish and Conquest, against bots or a friend.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hexmarch">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="view" aria-label="Battlefield"></canvas>
+<div id="labels"></div>
+<div id="hud" hidden></div>
+<div id="screen"></div>
+<div id="overlay"></div>
+<div id="toast" role="status"></div>
+<div id="boot"><h1>HEXMARCH</h1><p>Loading…</p><b><u></u></b></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

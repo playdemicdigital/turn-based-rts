@@ -1,0 +1,226 @@
+{
+ "knight": {
+  "model": "78de546c-5a32-449c-a4c4-826c775f1286",
+  "precheck": "7ef41e22-b756-4842-ab97-3fd031738b7a",
+  "rig": "8ea93051-a8dd-4f53-b491-b3c0b4cf8a36",
+  "anims": {
+   "idle": "b7222900-32ae-4b0f-9178-5c3465cab6a8",
+   "run": "3a367137-6e92-4e70-addd-60436ef3530f",
+   "slash": "85de0473-61cd-461e-9af6-cb7487e61d3e",
+   "hurt": "88b4f494-9f97-4401-8d82-9ec8ec17d89c",
+   "fall": "3638d4df-a54e-4931-ab86-e55a59f0d92c"
+  }
+ },
+ "ranger": {
+  "model": "c9ef1063-e10d-4990-b038-8444a6fcc176",
+  "precheck": "f753ef1f-6b2e-4946-914b-d8af3111f591",
+  "rig": "003f6f91-d452-4293-893e-8445269c91f4",
+  "anims": {
+   "idle": "cbde9851-c8f4-458e-afe8-fd7dd8106dba",
+   "run": "1f7350a8-f401-46d2-bf6c-777963f381d9",
+   "shoot": "8b1b2467-06ad-467d-b38b-a28535709f20",
+   "hurt": "aeb484bb-7275-4bc2-ac56-07a50fec8b0c",
+   "fall": "b88d6b75-1c2f-4a5d-b46c-c113fbcef54a"
+  }
+ },
+ "mage": {
+  "model": "daed8c3d-64ee-40bd-be02-f2250949ec4a",
+  "precheck": "7b20df8d-c907-40b1-8511-73893bfca6b6",
+  "rig": "053f08fb-8b7b-4fa4-84cb-9bdef2230f4f",
+  "anims": {
+   "idle": "a3565b0c-7798-430b-bbfc-7c45ed91752d",
+   "run": "4fc53d89-764f-42cd-980e-60ecccfff2e1",
+   "slash": "53bad928-fd8d-4e12-8912-64ac8a87e13b",
+   "hurt": "bf4e4096-feaa-4ff9-af4a-2189f840e7d5",
+   "fall": "5e2323aa-4e5f-4a97-8683-b53bc4c8c530"
+  }
+ },
+ "cleric": {
+  "model": "2216af15-a581-42ad-9497-e199cdcf5872",
+  "precheck": "6651b6f0-e1fb-45cf-8113-5ed32863f374",
+  "rig": "5670ede2-9443-4e36-b313-7051d1e312f9",
+  "anims": {
+   "idle": "85d28f5b-4c03-4946-9282-7794e21718b6",
+   "run": "f3381373-151b-4c59-afe9-a2288840fd6f",
+   "slash": "019457b3-d463-45ad-bd02-34f6d6000fc8",
+   "hurt": "b3cca904-e8e3-441c-bcfd-c45503a84d7d",
+   "fall": "ae1c0763-6e88-47e9-a252-d39a8f13e914"
+  }
+ },
+ "berserker": {
+  "model": "684fd3b1-5348-4d9d-8a05-93364b24d84c",
+  "precheck": "120589b0-03c5-447b-b8a9-690f6cbb4130",
+  "rig": "45ce6e43-8de4-4cdb-b1aa-721505777cb4",
+  "anims": {
+   "idle": "017c6102-910e-4f6f-8f67-4a6cf05fe24e",
+   "run": "43206aaa-4531-4885-82ce-18f71c637374",
+   "slash": "057b9fe0-1e45-4148-bc2f-9d72b094d519",
+   "hurt": "2c3814f7-6c7f-403d-bdaa-6cedc221b4b3",
+   "fall": "f006c7cc-83c7-406e-b731-cd209b802510"
+  }
+ },
+ "rogue": {
+  "model": "875959d6-20b7-4762-b890-7d2a85f83e20",
+  "precheck": "d8503002-2ec9-4b35-894e-13820cc9c357",
+  "rig": "7717e375-ff2a-49b9-a6ae-451ac3d1000b",
+  "anims": {
+   "idle": "b2df8211-e4d5-4f42-a886-d3933bb29880",
+   "run": "b1d4f9f0-d4e1-450f-bc5f-53bf4cb897eb",
+   "slash": "4a1903fa-fa05-408a-a08e-2f482bfda60a",
+   "hurt": "886f7d50-d27a-4895-9725-dc093aa50e8e",
+   "fall": "ca637f12-f5de-491e-a175-2fa504d4f8c3"
+  }
+ },
+ "shaman": {
+  "model": "b6f691c7-2727-4b8b-b000-5586f28e21c3",
+  "precheck": "abf2eff8-1fd9-40fd-b8f9-5f2296534ae8",
+  "rig": "9cd56869-5a36-4e4c-a8d9-b7cb12e5380d",
+  "anims": {
+   "idle": "bae00368-d112-487e-8b8b-8be445358f7b",
+   "run": "f7f42c85-bee9-4f68-88df-de9363f008a3",
+   "slash": "6d279a5e-abd0-40ab-a1ca-36859652b4bd",
+   "hurt": "d422bc38-9172-4a10-ba86-4a576bcb8905",
+   "fall": "c389e7df-9207-4d98-97fa-2c3384a8d92e"
+  }
+ },
+ "engineer": {
+  "model": "60c343cd-0470-4e96-8c82-a3778e214d8e",
+  "precheck": "db949967-1dd6-4fcf-a547-e27b58f6de6c",
+  "rig": "cee011f1-1369-45b3-9735-e90bf1825e20",
+  "anims": {
+   "idle": "c20676f3-e55f-4395-ae74-cc54d7a04efc",
+   "run": "8e8375c8-d71b-4a14-a247-2bc5430da79a",
+   "shoot": "878f0c1b-e2cd-4065-9348-dc5482f8fbb1",
+   "hurt": "fe59741e-ddd0-4c72-a2dd-e204481fa203",
+   "fall": "ef98b594-7637-4345-ad21-910e2cd58bce"
+  }
+ },
+ "footman": {
+  "model": "37d0ae44-a657-4f1f-a31c-f1a56e19fbbd",
+  "precheck": "c76b223d-2839-4ee8-9a77-3ffc16e5c677",
+  "rig": "28c6c9d7-5fcf-4491-8c3f-3cd1f2359ef7",
+  "anims": {
+   "idle": "c2b6afb9-cf5d-44ec-bf2c-7f64735cfbee",
+   "run": "f1cbc62a-4745-4ce9-a974-4a804d4633cb",
+   "slash": "192ad135-dc37-4526-a2cd-f376063d0c03",
+   "fall": "bc551fc6-5b19-410c-b857-5086a995ea13"
+  }
+ },
+ "bowman": {
+  "model": "5468cc0d-3e64-4d38-bda5-d7cd909d8ac3",
+  "precheck": "803b0b60-3aa2-4386-b1f6-bb48b43d9da2",
+  "rig": "0cf348f8-1ce7-4a1e-bc4a-74bd22eef71a",
+  "anims": {
+   "idle": "f5a7337a-90f5-4895-9e3f-014e85386b25",
+   "run": "5b5c5fcf-41ea-48bf-aedf-e531bbe896e9",
+   "shoot": "6e8028dc-3b85-4a17-a855-d6593abae30f",
+   "fall": "e277627c-191d-443e-b507-4f1c7525aee3"
+  }
+ },
+ "champion": {
+  "model": "59ac6710-81ac-4824-86ca-cf1fcddc02bb",
+  "precheck": "f047cce2-02a0-4df3-8b5c-87d8669db26d",
+  "rig": "03add51e-ae3d-4246-b012-41cc35f53ad9",
+  "anims": {
+   "idle": "ce272bfc-ace6-4c53-86f8-83e5b0ce6455",
+   "run": "f7700393-9b7f-476f-bd54-48249a158234",
+   "slash": "14f00ff5-ccf7-4ae3-baf6-0c09600aa99c",
+   "fall": "5fd502a1-9daa-4550-b467-1b59d5d604f3"
+  }
+ },
+ "lancer": {
+  "model": "4a46cf09-326e-4dce-928c-8d1a70f608d9"
+ },
+ "grunt": {
+  "model": "af447383-0b6d-4da2-8c3c-b8fb12e189d6",
+  "precheck": "abcd6e91-9db8-4fd6-8923-99894d39bd45",
+  "rig": "5b4bab7e-39d5-4658-a280-15fd5c3fbd8c",
+  "anims": {
+   "idle": "be6f0cb6-f3a4-463b-b911-feae06e44142",
+   "run": "26ec080c-8822-4c5e-b3cf-d31ce87f6d24",
+   "slash": "5123609e-b376-41bd-817e-d122450d77d1",
+   "fall": "0f57e11a-3f98-479d-8627-741c1c8ead61"
+  }
+ },
+ "gobarcher": {
+  "model": "808e8e01-39c6-4a8b-ba82-4143484734e3",
+  "precheck": "2e74ea40-ed22-46ed-9a92-934f9be2a711",
+  "rig": "6f748e1a-880f-4a37-8d8b-0e410eb23b4f",
+  "anims": {
+   "idle": "a8b13593-a6ab-44f5-a143-a6c3006ddec4",
+   "run": "f1984b98-f6dc-4c9e-8aac-517d6842b7bb",
+   "shoot": "422a0920-e745-4fda-a507-1884a172dad5",
+   "fall": "601fa58c-d966-4e32-803f-22f1d0c328a9"
+  }
+ },
+ "troll": {
+  "model": "efabc620-d477-4552-b73e-898eb0adf52d",
+  "precheck": "6e763b62-f371-437b-a72d-3d4bf206aa1b",
+  "rig": "2f9926fc-1e3e-405a-b540-d01c2f01bb24",
+  "anims": {
+   "idle": "75c8b94e-d063-4164-aec4-ff256e510d06",
+   "run": "eba9b28e-515a-42be-8f83-f239755b42a4",
+   "slash": "c1f04f1e-ae95-4d3c-9b6f-65f7b9ac5fb6",
+   "fall": "bd6414dd-6b31-490a-ab87-ae8309dd0ff5"
+  }
+ },
+ "wolfrider": {
+  "model": "ca3090b4-003e-4bd1-a309-a35fedb55742"
+ },
+ "skeleton": {
+  "model": "b0708a45-015b-4b64-8b57-2fafb549b2df",
+  "precheck": "9aefe159-3abd-478f-9a53-581718b6fab3",
+  "rig": "8aa5ee18-2dba-427b-bef4-c92e8d09b506",
+  "anims": {
+   "idle": "49aefddc-10e8-486a-946b-d651de1db983",
+   "run": "5a9f873b-f514-4f66-977c-66d7fd8a0c29",
+   "slash": "3f406bdd-374b-4f7f-973e-6c43099bdc8e",
+   "fall": "6000c01c-629a-4909-90df-eee67b0b6edc"
+  }
+ },
+ "golem": {
+  "model": "0618fb7c-dfec-4e3b-8fbc-a8beb2ccf0d9",
+  "precheck": "8949d963-724e-4c29-8dbf-8dea880410fe",
+  "rig": "cb3ce051-917e-47fd-b6c7-4e608b9b41c2",
+  "anims": {
+   "idle": "997daa97-6595-420c-854b-78be5b7263a4",
+   "run": "b3b52d84-2634-4584-83cf-0116ba4ed698",
+   "slash": "b2b743cb-13be-4b1e-a4e3-744a10851488",
+   "fall": "a0df3aea-e16a-4c30-b6e1-7a32464a7c0c"
+  }
+ },
+ "keep": {
+  "old_model": "0bbfcde5-6a96-43c4-bd36-f3178f919281",
+  "model": "8f991131-a82c-4bc6-a671-127ace28c53f"
+ },
+ "warcamp": {
+  "model": "1f5d5c76-3114-4863-a209-3395a0df9906"
+ },
+ "village": {
+  "model": "1ad7d4d8-12f0-412d-890a-7b18f6ec3fc5"
+ },
+ "pine": {
+  "model": "a6f60441-b453-4a90-b146-4b42ee309546"
+ },
+ "oak": {
+  "model": "a51af7ac-67ae-4cbb-9f9e-27f2955a2d47"
+ },
+ "rock": {
+  "model": "40193294-ca12-4ca3-bc39-8c7806c6fee8"
+ },
+ "mountain": {
+  "model": "60eb325b-eb5a-42b8-86e0-3188b2b16301"
+ },
+ "bridge": {
+  "model": "40516c55-39d4-491a-b3fa-522716c9ed31"
+ },
+ "chest": {
+  "model": "abc06834-b8ad-4fe8-bef3-e2eccef41828"
+ },
+ "ruin": {
+  "model": "3bd2a670-68a5-46d1-b7c0-bd6949595a68"
+ },
+ "bush": {
+  "model": "a0e50cc2-f24b-4d4b-803e-20ceaa8b71b4"
+ }
+}

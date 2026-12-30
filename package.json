@@ -1,0 +1,15 @@
+{
+  "name": "hexmarch",
+  "private": true,
+  "description": "Hexmarch - a 3D turn-based fantasy strategy RPG (static PWA, no build step). The packages below are only for the tools in tools/.",
+  "type": "module",
+  "devDependencies": {
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "sharp": "^0.33.5",
+    "three": "0.170.0",
+    "peerjs": "1.5.4",
+    "peer": "^1.0.2",
+    "ws": "^8.18.0"
+  }
+}

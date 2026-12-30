@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hexmarch model preview</title>
+<style>html,body{margin:0;height:100%;background:#c9b48f}canvas{display:block;width:100%;height:100%}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+// Checks the pose of converted models. Serve the project root and open one of
+//   tools/preview.html#models=crate,barrel,truck      each model from four sides: the first
+//        column looks at its +Z face (the front), then +X, -Z, -X; +Y must be up
+//   tools/preview.html#rig=warden&clip=run&n=6        a character from the game camera (about 55
+//        degrees above the horizon) at n moments of a clip; the red block lies ahead of it (+Z)
+//        add &weapon=rifle&wscale=0.7 to put a weapon in its hand the way the game does
+//   tools/preview.html#rig=warden                     the bind pose from four sides
+//   tools/preview.html#check                          load everything and log a report
+// The page title becomes "ready" when the picture is drawn.
+import * as THREE from 'three';
+import { loadModel, loadRig } from '../js/render/models.js';
+
+const args = Object.fromEntries(location.hash.slice(1).split('&').map((p) => p.split('=')));
+const DIR = args.dir || '../assets/models/';
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight, false);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8f8a80);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a7a66, 2.2));
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.4); sun.position.set(2, 5, 4); scene.add(sun);
+const aspect = innerWidth / innerHeight;
+let cam;
+
+function fourSides(make, rows, r, tall = 1) {
+  for (let c = 0; c < 4; c++) {
+    const obj = make();
+    const turn = new THREE.Group();
+    turn.add(obj);
+    turn.rotation.y = -c * Math.PI / 2;        // column 0 shows the +Z face, then +X, -Z, -X
+    const tilt = new THREE.Group();
+    tilt.add(turn);
+    tilt.rotation.x = Number(args.tilt) || 0.3;      // radians; 1.2 looks from nearly overhead
+    tilt.position.set((c - 1.5) * 1.6, (rows / 2 - r - 0.8) * 1.5 * tall, 0);
+    scene.add(tilt);
+  }
+}
+
+if ('check' in args) {
+  // tools/preview.html#check  loads every file in the manifest through loadAll, plays every clip
+  // of every character and logs what it found
+  const { loadAll } = await import('../js/render/models.js');
+  const manifest = await (await fetch(DIR + 'manifest.json')).json();
+  const names = Object.keys(manifest);
+  const out = await loadAll({ models: names.filter((n) => manifest[n].kind === 'static'), rigs: names.filter((n) => manifest[n].kind === 'rig') }, () => {}, DIR);
+  const report = { models: Object.entries(out.models).map(([n, m]) => `${n}:${m ? m.geometry.index.count / 3 : 'FAILED'}`).join(' '), rigs: {} };
+  for (const [n, rig] of Object.entries(out.rigs)) {
+    if (!rig) { report.rigs[n] = 'FAILED'; continue; }
+    const a = rig.create(), b = rig.create();
+    scene.add(a.root, b.root);
+    let bad = 0, prev = null;
+    for (const [clip, action] of Object.entries(a.actions)) {
+      action.reset().play();
+      if (prev) action.crossFadeFrom(prev, 0.15);
+      for (let i = 0; i < 12; i++) { a.mixer.update(0.05); a.root.updateMatrixWorld(true); a.mesh.skeleton.bones.forEach((bone) => { if (bone.matrixWorld.elements.some((x) => !Number.isFinite(x))) bad++; }); }
+      prev = action;
+    }
+    const still = b.mesh.skeleton.bones.every((bone, i) => bone.quaternion.equals(rig.create().mesh.skeleton.bones[i].quaternion));
+    report.rigs[n] = `${Object.keys(a.actions).join(',')} bad=${bad} independent=${still} hand=${a.hand?.name} handL=${a.handL?.name} head=${a.head?.name} size=${rig.size}`;
+    scene.remove(a.root, b.root);
+  }
+  console.log('CHECK ' + JSON.stringify(report, null, 1));
+  cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -1, 1);
+} else if (args.models) {
+  const names = args.models.split(',');
+  const h = Math.max(names.length * 0.78, 3.4 / aspect);
+  cam = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, -20, 20);
+  for (let r = 0; r < names.length; r++) {
+    const m = await loadModel(names[r], DIR).catch((e) => (console.warn(e.message), null));
+    if (!m) continue;
+    const k = 1 / Math.max(m.size[0], m.size[1], m.size[2]);
+    fourSides(() => {
+      const mesh = new THREE.Mesh(m.geometry, new THREE.MeshLambertMaterial({ map: m.map }));
+      mesh.scale.setScalar(k);
+      if (Math.abs(m.geometry.boundingBox.min.y) > 0.01) mesh.position.y = 0.5;     // centred models (weapons, relic)
+      return mesh;
+    }, names.length, r);
+  }
+} else if (args.rig) {
+  const rig = await loadRig(args.rig, DIR);
+  const ahead = () => new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.03, 0.3), new THREE.MeshBasicMaterial({ color: 0xd02020 }));
+  if (!args.clip) {
+    const h = Math.max(0.85, 3.4 / aspect);
+    cam = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, -20, 20);
+    cam.position.y = -0.2;
+    fourSides(() => { const g = rig.create().root; const a = ahead(); a.position.set(0, 0.015, 0.75); g.add(a); return g; }, 1, 0);
+  } else {
+    const n = Number(args.n) || 6;
+    const weapon = args.weapon ? await loadModel(args.weapon, DIR) : null;
+    const grip = args.weapon ? (await (await fetch(DIR + 'manifest.json')).json())[args.weapon].grip : null;
+    const t0 = Number(args.from) || 0, t1 = args.to ? Number(args.to) : rig.clips[args.clip].duration;
+    const span = n * 1.25;
+    const half = span / 2 / aspect;
+    cam = new THREE.OrthographicCamera(-span / 2, span / 2, half, -half, -50, 50);
+    const pitch = (Number(args.pitch) || 55) * Math.PI / 180;
+    cam.position.set(0, Math.sin(pitch) * 10, Math.cos(pitch) * 10);
+    cam.lookAt(0, 0.45, 0);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(span, 4), new THREE.MeshLambertMaterial({ color: 0xd9c49a }));
+    ground.rotation.x = -Math.PI / 2; scene.add(ground);
+    for (let i = 0; i < n; i++) {
+      const inst = rig.create();
+      inst.root.position.x = (i - (n - 1) / 2) * 1.25;
+      inst.root.rotation.y = (args.yaw === undefined ? 35 : Number(args.yaw)) * Math.PI / 180;
+      const a = ahead(); a.position.set(0, 0.015, 0.75); inst.root.add(a);
+      inst.actions[args.clip].play();
+      inst.mixer.setTime(t0 + (t1 - t0) * (n > 1 ? i / (n - (args.loop ? 0 : 1)) : 0));
+      if (inst.hand) {
+        scene.updateMatrixWorld(true);
+        const p = new THREE.Vector3(); inst.hand.getWorldPosition(p); inst.root.worldToLocal(p);
+        if (weapon) {
+          // the way the game holds a weapon: a child of the character's root (so it points where
+          // the character faces), moved so its grip point sits on the right hand
+          const len = Number(args.wscale) || 0.7;
+          const gun = new THREE.Mesh(weapon.geometry, new THREE.MeshLambertMaterial({ map: weapon.map }));
+          gun.scale.setScalar(len);
+          gun.position.set(p.x - grip[0] * len, p.y - grip[1] * len, p.z - grip[2] * len);
+          inst.root.add(gun);
+        } else {                                 // a stick where a weapon would go, pointing ahead
+          const gun = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.4), new THREE.MeshBasicMaterial({ color: 0x2040d0 }));
+          gun.position.copy(p); gun.position.z += 0.15; inst.root.add(gun);
+        }
+      }
+      scene.add(inst.root);
+    }
+  }
+}
+renderer.render(scene, cam);
+document.title = 'ready';
+</script>
+</body>
+</html>

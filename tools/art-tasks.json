@@ -1,0 +1,307 @@
+{
+ "title": {
+  "request": "01a2c688-a515-7ac0-840e-8b0c206a84e6",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c684-c552-74d4-a334-558cd875dce2"
+  ]
+ },
+ "title-wide": {
+  "request": "01a2c684-c61f-7a38-af02-f909c63522c9",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-knight": {
+  "request": "01a2c684-c702-7e2b-b81b-663d5904c508",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-berserker": {
+  "request": "01a2c684-c7e8-76bb-b8cd-d48e5de62689",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-mage": {
+  "request": "01a2c684-c8d2-77e4-ac46-957c100980eb",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-fireball": {
+  "request": "01a2c688-a7a5-7c78-ae60-03e7d51a3f83",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c684-c9b9-715a-9922-bcb86ac332ba"
+  ]
+ },
+ "skill-rally": {
+  "request": "01a2c685-410d-7295-9d00-4b373ce9829c",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-sword": {
+  "request": "01a2c688-a5f3-7e8b-bac9-aa00f91157df",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c685-41ea-7194-9c82-8cfe88c5b8d5"
+  ]
+ },
+ "item-plate": {
+  "request": "01a2c688-a6cb-7e92-9e3e-5ebf54f9c516",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c685-42c0-77a9-96c6-a9d093c68e46"
+  ]
+ },
+ "tex-grass": {
+  "request": "01a2c685-43ac-728e-a702-9d839f7ab629",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "tex-cliff": {
+  "request": "01a2c691-b329-7670-b988-aa068a65d342",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c685-5d19-70f7-8e95-d589a05f7bb4"
+  ]
+ },
+ "panel": {
+  "request": "01a2c685-5df2-7fe8-b14b-95e25395f775",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "icon-art": {
+  "request": "01a2c685-802c-7b48-9694-d2d3c24211ca",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "map-bg": {
+  "request": "01a2c685-9a01-75cb-8483-a2be50c48291",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "mode-friend": {
+  "request": "01a2c685-9aca-74a6-b447-66ca558cecd2",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "banner-kingdom": {
+  "request": "01a2c685-b42e-7b7e-9793-e1a5b7a4d20e",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "coin": {
+  "request": "01a2c685-b503-7959-ace8-33e3f5608f4a",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "chest-wood": {
+  "request": "01a2c685-ea61-7275-ba38-19cc72b6065f",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "mode-skirmish": {
+  "request": "01a2c689-0fd1-767f-b98b-43500a2ae467",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "mode-conquest": {
+  "request": "01a2c691-b405-76ce-8bdb-12e19808b531",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c689-10a3-7523-84ea-bb87e934bd88"
+  ]
+ },
+ "mode-campaign": {
+  "request": "01a2c689-1172-78dd-a33d-a00e6107c8a3",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-ranger": {
+  "request": "01a2c689-1247-772e-9396-129305f287b0",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-cleric": {
+  "request": "01a2c689-1310-7a4c-afb5-2f5f47c9058d",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-rogue": {
+  "request": "01a2c68e-ce1e-7229-b2fd-6db0441d99db",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c689-13ca-7dcb-b118-8876bbf51e36",
+   "01a2c68d-da0a-7c92-834e-b4f2f5a511f5"
+  ]
+ },
+ "hero-shaman": {
+  "request": "01a2c689-6023-7b6f-998d-45d425b918b8",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "hero-engineer": {
+  "request": "01a2c689-60fb-77a1-8d9c-4392ef9bba98",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-shield_bash": {
+  "request": "01a2c689-61d5-7968-b21f-73c2c15b6aa6",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-piercing_shot": {
+  "request": "01a2c689-7f7c-759a-b620-1d3b4ab993fc",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-snare_shot": {
+  "request": "01a2c68d-d692-768e-89f0-25dbadc0adbb",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c689-8060-7dcf-9a4a-dcb23e3b1ef1"
+  ]
+ },
+ "skill-frost_ring": {
+  "request": "01a2c689-8144-7631-a864-63d12e681ec1",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-mend": {
+  "request": "01a2c689-aa4d-723f-9414-399c8309a005",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-smite": {
+  "request": "01a2c689-ab26-7819-9d29-a9f6b28561bc",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-cleave": {
+  "request": "01a2c689-cdcc-7a92-8a37-6eb78a5f3ccc",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-war_leap": {
+  "request": "01a2c689-ce9b-7e36-89a1-9bf68d4d52e8",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-shadowstep": {
+  "request": "01a2c689-cf72-7f77-bb99-ad1c9d457a6f",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-venom": {
+  "request": "01a2c689-d040-776d-8c22-bac5bbdb6fec",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-chain_lightning": {
+  "request": "01a2c689-f4c5-7007-b9ee-d5959cd91454",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-war_totem": {
+  "request": "01a2c68a-0a9e-7e4b-9278-f5dfd1678044",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-powder_keg": {
+  "request": "01a2c68a-0b76-7891-89bb-1e7b3a36a839",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "skill-entrench": {
+  "request": "01a2c69d-1fb3-7de8-89c6-54c16d327bb8",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c68a-364b-77c6-9a1f-2aa9c08653aa",
+   "01a2c68d-d771-7f8c-b3a0-4a48195831a4"
+  ]
+ },
+ "passive-bulwark": {
+  "request": "01a2c68a-3730-7e2b-b42a-070389508f1d",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-eagle_eye": {
+  "request": "01a2c68a-380e-78d6-b606-80b56d41d2a4",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-arcane_surge": {
+  "request": "01a2c68a-4cb3-778b-b579-017d9ea84fde",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-mending_aura": {
+  "request": "01a2c68d-d83f-793c-b344-68e7f78509fc",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c68a-659d-7dc5-9d5a-819109779cf3"
+  ]
+ },
+ "passive-bloodlust": {
+  "request": "01a2c68a-6673-7a8b-8a9b-032dc14636fb",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-ambush": {
+  "request": "01a2c68a-ac7d-7463-92ea-e0677fc1d874",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-hexcraft": {
+  "request": "01a2c68a-ad4b-7e51-b695-83cb90cd389a",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "passive-siege_master": {
+  "request": "01a2c68a-ae27-702f-ab39-c2a7d70aa3f7",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-axe": {
+  "request": "01a2c68a-aef3-7058-8caa-ed24cd57d76e",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-bow": {
+  "request": "01a2c68a-afc1-7a82-888e-0a1e31798c17",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-staff": {
+  "request": "01a2c68a-c4b5-71f8-80c6-a41610d8e743",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-hammer": {
+  "request": "01a2c68a-ebf6-73ba-8345-0261c0dce345",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-dagger": {
+  "request": "01a2c68a-ecc9-7824-8cf7-59f8d1a92de0",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-mail": {
+  "request": "01a2c68a-ed9f-72c9-8362-c2f6359d8479",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-leather": {
+  "request": "01a2c68b-03ce-71a9-9bbe-63a255846fe3",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-robe": {
+  "request": "01a2c68b-0496-7f88-875d-5e0b94a867b0",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-ring": {
+  "request": "01a2c68b-1979-7cdd-b2f4-1ef90f59c15d",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-amulet": {
+  "request": "01a2c68b-2ba3-7591-99ee-3269d41db531",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-charm": {
+  "request": "01a2c68b-3d8e-7f4a-b14a-c7881bddb683",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-boots": {
+  "request": "01a2c68d-daeb-7109-8561-9d2462e3c806",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c68b-5c62-74a2-a8ec-ec3f11cfc4cb"
+  ]
+ },
+ "item-tome": {
+  "request": "01a2c68b-5d46-7ead-82fa-9f41b81c44ca",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "item-horn": {
+  "request": "01a2c68b-5e25-7e43-b944-cafad9c805b3",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "chest-iron": {
+  "request": "01a2c68b-5eff-77fc-8694-7bc1f53a49c3",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "chest-gold": {
+  "request": "01a2c68b-787a-736e-9bd6-a5651cd93fce",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image"
+ },
+ "gem": {
+  "request": "01a2c68b-793f-74f0-be1b-ba24f2c7ed44",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c699-cb38-7de2-ac57-61b6332479e3"
+  ]
+ },
+ "banner-horde": {
+  "request": "01a2c68d-d925-741b-8318-694f4cdc7296",
+  "model": "bytedance/seedream/v5.0/pro/text-to-image",
+  "tries": [
+   "01a2c68b-a762-703a-9d1c-d7deba14ff91"
+  ]
+ }
+}

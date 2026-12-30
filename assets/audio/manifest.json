@@ -1,0 +1,167 @@
+{
+ "sfx": {
+  "ui_tap": [
+   "ui_tap.mp3"
+  ],
+  "ui_back": [
+   "ui_back.mp3"
+  ],
+  "ui_open": [
+   "ui_open.mp3"
+  ],
+  "ui_error": [
+   "ui_error.mp3"
+  ],
+  "ui_equip": [
+   "ui_equip.mp3"
+  ],
+  "ui_upgrade": [
+   "ui_upgrade.mp3"
+  ],
+  "ui_buy": [
+   "ui_buy.mp3"
+  ],
+  "coins": [
+   "coins.mp3"
+  ],
+  "chest_open": [
+   "chest_open.mp3"
+  ],
+  "loot_common": [
+   "loot_common.mp3"
+  ],
+  "loot_rare": [
+   "loot_rare.mp3"
+  ],
+  "loot_epic": [
+   "loot_epic.mp3"
+  ],
+  "level_up": [
+   "level_up.mp3"
+  ],
+  "star": [
+   "star.mp3"
+  ],
+  "match_start": [
+   "match_start.mp3"
+  ],
+  "turn_start": [
+   "turn_start.mp3"
+  ],
+  "turn_enemy": [
+   "turn_enemy.mp3"
+  ],
+  "victory": [
+   "victory.mp3"
+  ],
+  "defeat": [
+   "defeat.mp3"
+  ],
+  "select": [
+   "select.mp3"
+  ],
+  "move": [
+   "move.mp3",
+   "move_2.mp3"
+  ],
+  "move_mount": [
+   "move_mount.mp3"
+  ],
+  "hit": [
+   "hit.mp3",
+   "hit_2.mp3"
+  ],
+  "attack_sword": [
+   "attack_sword.mp3",
+   "attack_sword_2.mp3"
+  ],
+  "attack_heavy": [
+   "attack_heavy.mp3"
+  ],
+  "attack_bow": [
+   "attack_bow.mp3",
+   "attack_bow_2.mp3"
+  ],
+  "arrow_hit": [
+   "arrow_hit.mp3"
+  ],
+  "attack_gun": [
+   "attack_gun.mp3"
+  ],
+  "magic_cast": [
+   "magic_cast.mp3"
+  ],
+  "fireball": [
+   "fireball.mp3"
+  ],
+  "frost": [
+   "frost.mp3"
+  ],
+  "lightning": [
+   "lightning.mp3"
+  ],
+  "explosion": [
+   "explosion.mp3"
+  ],
+  "heal": [
+   "heal.mp3"
+  ],
+  "buff": [
+   "buff.mp3"
+  ],
+  "debuff": [
+   "debuff.mp3"
+  ],
+  "stun": [
+   "stun.mp3"
+  ],
+  "poison": [
+   "poison.mp3"
+  ],
+  "teleport": [
+   "teleport.mp3"
+  ],
+  "leap_slam": [
+   "leap_slam.mp3"
+  ],
+  "block": [
+   "block.mp3"
+  ],
+  "war_cry": [
+   "war_cry.mp3"
+  ],
+  "horn": [
+   "horn.mp3"
+  ],
+  "death_human": [
+   "death_human.mp3",
+   "death_human_2.mp3"
+  ],
+  "death_orc": [
+   "death_orc.mp3"
+  ],
+  "death_monster": [
+   "death_monster.mp3"
+  ],
+  "death_stone": [
+   "death_stone.mp3"
+  ],
+  "capture": [
+   "capture.mp3"
+  ],
+  "recruit": [
+   "recruit.mp3"
+  ],
+  "build_hit": [
+   "build_hit.mp3"
+  ],
+  "build_destroy": [
+   "build_destroy.mp3"
+  ]
+ },
+ "music": {
+  "menu": "music_menu.mp3",
+  "battle": "music_battle.mp3",
+  "conquest": "music_conquest.mp3"
+ }
+}

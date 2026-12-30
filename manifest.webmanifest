@@ -1,0 +1,18 @@
+{
+  "name": "Hexmarch",
+  "short_name": "Hexmarch",
+  "description": "Turn-based fantasy battles on floating hexagon islands: squad Skirmish and village-capturing Conquest, against bots or a friend online, with heroes that level up and collect gear.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0f1624",
+  "theme_color": "#0f1624",
+  "categories": ["games", "strategy"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
