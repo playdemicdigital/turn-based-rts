@@ -8,7 +8,11 @@ export const RULES = {
   variance: 0.08,           // every hit rolls +-8%
   baseCrit: 0.05,
   critMult: 1.5,
-  counterMult: 0.6,         // a defender that survives a basic attack strikes back at 60%
+  counter: false,           // counter-attacks are switched off: nobody strikes back during the
+                            // attacker's turn. Set true to bring them back (all the code is kept).
+  counterMult: 0.6,         // when counter is on: a surviving defender strikes back at 60%
+  monsterReach: 3,          // at the end of a round a monster strikes one enemy within 3 tiles…
+  monsterFarMult: 0.75,     // …at 75% damage when that enemy is not next to it
   pointBlankMult: 0.7,      // ranged units hitting an adjacent target
   forestCover: 0.75,        // damage taken while standing in forest
   villageCover: 0.85,
@@ -19,7 +23,8 @@ export const RULES = {
   vetBonus: 0.08,           // each kill makes a troop 8% stronger, up to vetMax ranks
   vetMax: 3,
   conquest: {
-    startGold: 45, keepIncome: 6, villageIncome: 7, captureGold: 10, bounty: 0.25, heroBounty: 20,
+    // secondGold: extra starting gold for the side that moves second (moving first won 55% without it)
+    startGold: 45, secondGold: 10, keepIncome: 6, villageIncome: 7, captureGold: 10, bounty: 0.25, heroBounty: 20,
     keepHp: 100, keepDef: 10, keepAtk: 10, keepRange: 2,
     heroRespawn: 4, unitCap: 9, maxRounds: 30, villageHeal: 0.15, chestGold: 30,
   },
@@ -43,15 +48,15 @@ export const UNITS = {
   engineer: { hero: true, name: 'Thora', title: 'Dwarf Engineer', role: 'Siege', kind: 'ranged', hp: 46, atk: 15, def: 8, mov: 3, rmin: 1, rmax: 3, g: { hp: 4.5, atk: 1.5, def: 0.8 }, passive: 'siege_master', skills: ['powder_keg', 'entrench'], sfx: 'attack_gun', voice: 'human', h: 0.82, lore: 'Believes every problem is a wall, and every wall wants a bigger charge.' },
 
   // ---- kingdom troops ----
-  footman: { troop: 'kingdom', name: 'Footman', kind: 'melee', cost: 20, hp: 30, atk: 9, def: 8, mov: 3, rmin: 1, rmax: 1, sfx: 'attack_sword', voice: 'human', h: 0.9, note: 'Cheap and sturdy.' },
+  footman: { troop: 'kingdom', name: 'Footman', kind: 'melee', cost: 20, hp: 32, atk: 10, def: 8, mov: 3, rmin: 1, rmax: 1, sfx: 'attack_sword', voice: 'human', h: 0.9, note: 'Cheap and sturdy.' },
   bowman: { troop: 'kingdom', name: 'Bowman', kind: 'ranged', cost: 25, hp: 22, atk: 10, def: 3, mov: 3, rmin: 1, rmax: 3, sfx: 'attack_bow', voice: 'human', h: 0.9, note: 'Shoots three tiles. Fragile.' },
   lancer: { troop: 'kingdom', name: 'Lancer', kind: 'melee', cost: 40, hp: 36, atk: 13, def: 6, mov: 5, rmin: 1, rmax: 1, vsRanged: 1.3, mounted: true, sfx: 'attack_sword', voice: 'human', h: 1.25, note: 'Fast. Bonus damage to archers and casters.' },
-  champion: { troop: 'kingdom', name: 'Champion', kind: 'melee', cost: 55, hp: 54, atk: 15, def: 12, mov: 3, rmin: 1, rmax: 1, siege: 1.5, sfx: 'attack_heavy', voice: 'human', h: 1.08, note: 'Heavy armour. Smashes buildings.' },
+  champion: { troop: 'kingdom', name: 'Champion', kind: 'melee', cost: 55, hp: 58, atk: 16, def: 12, mov: 3, rmin: 1, rmax: 1, siege: 1.5, sfx: 'attack_heavy', voice: 'human', h: 1.08, note: 'Heavy armour. Smashes buildings.' },
   // ---- horde troops ----
-  grunt: { troop: 'horde', name: 'Grunt', kind: 'melee', cost: 20, hp: 33, atk: 10, def: 6, mov: 3, rmin: 1, rmax: 1, sfx: 'attack_sword', voice: 'orc', h: 0.95, note: 'Cheap and mean.' },
+  grunt: { troop: 'horde', name: 'Grunt', kind: 'melee', cost: 20, hp: 34, atk: 11, def: 5, mov: 3, rmin: 1, rmax: 1, sfx: 'attack_sword', voice: 'orc', h: 0.95, note: 'Cheap and hits hard, but lightly armoured.' },
   gobarcher: { troop: 'horde', name: 'Goblin Archer', kind: 'ranged', cost: 22, hp: 18, atk: 9, def: 2, mov: 4, rmin: 1, rmax: 3, sfx: 'attack_bow', voice: 'orc', h: 0.75, note: 'Quick skirmisher. Very fragile.' },
   wolfrider: { troop: 'horde', name: 'Wolf Rider', kind: 'melee', cost: 38, hp: 30, atk: 12, def: 5, mov: 6, rmin: 1, rmax: 1, vsRanged: 1.3, mounted: true, sfx: 'attack_sword', voice: 'orc', h: 1.05, note: 'Fastest unit. Bonus damage to archers and casters.' },
-  troll: { troop: 'horde', name: 'Troll', kind: 'melee', cost: 60, hp: 66, atk: 16, def: 8, mov: 3, rmin: 1, rmax: 1, siege: 1.5, regen: 0.1, sfx: 'attack_heavy', voice: 'orc', h: 1.3, note: 'Regenerates. Smashes buildings.' },
+  troll: { troop: 'horde', name: 'Troll', kind: 'melee', cost: 60, hp: 62, atk: 16, def: 7, mov: 3, rmin: 1, rmax: 1, siege: 1.5, regen: 0.08, sfx: 'attack_heavy', voice: 'orc', h: 1.3, note: 'Regenerates. Smashes buildings.' },
   // ---- neutral monsters ----
   skeleton: { monster: true, name: 'Skeleton', kind: 'melee', hp: 26, atk: 9, def: 4, mov: 3, rmin: 1, rmax: 1, sfx: 'attack_sword', voice: 'monster', h: 0.92 },
   golem: { monster: true, name: 'Stone Golem', kind: 'melee', hp: 78, atk: 15, def: 12, mov: 2, rmin: 1, rmax: 1, siege: 1.5, sfx: 'attack_heavy', voice: 'stone', h: 1.35 },
@@ -84,8 +89,8 @@ export const SKILLS = {
   venom: { name: 'Venom Blades', target: 'enemy', range: [1, 1], cd: [3, 3, 3], mult: [0.9, 1.0, 1.1], power: [0.3, 0.35, 0.4], turns: 3, desc: 'Strike for {a}% damage and poison the target for 3 turns.', a: 'mult', fx: 'venom', sfx: 'poison' },
   chain_lightning: { name: 'Chain Lightning', target: 'enemy', range: [1, 3], cd: [3, 3, 3], mult: [1.0, 1.15, 1.3], jumps: [2, 2, 3], falloff: 0.7, desc: 'Hits an enemy for {a}% damage, then jumps to {j} more nearby enemies, losing 30% each jump.', a: 'mult', fx: 'lightning', sfx: 'lightning' },
   war_totem: { name: 'War Totem', target: 'self', radius: 2, cd: [4, 4, 4], power: [0.2, 0.25, 0.3], turns: 2, desc: 'Allies within 2 tiles deal {a}% more damage for 2 turns.', a: 'power', fx: 'totem', sfx: 'war_cry' },
-  powder_keg: { name: 'Powder Keg', target: 'hex', range: [2, 4], radius: 1, cd: [3, 3, 3], mult: [0.9, 1.05, 1.2], splash: 1, structures: true, desc: 'Lob a bomb 2 to 4 tiles: everything hostile on that tile and next to it takes {a}% damage. Hurts buildings.', a: 'mult', fx: 'bomb', sfx: 'explosion' },
-  entrench: { name: 'Entrench', target: 'self', cd: [4, 4, 3], power: [0.3, 0.4, 0.5], turns: 2, desc: 'Dig in for 2 turns: take {a}% less damage and shoot 1 tile farther.', a: 'power', fx: 'entrench', sfx: 'block' },
+  powder_keg: { name: 'Powder Keg', target: 'hex', range: [2, 4], radius: 1, cd: [3, 3, 3], mult: [0.9, 1.0, 1.1], splash: 0.6, structures: true, desc: 'Lob a bomb 2 to 4 tiles: {a}% damage on the tile it lands on, 60% of that to enemies next to it. Hurts buildings.', a: 'mult', fx: 'bomb', sfx: 'explosion' },
+  entrench: { name: 'Entrench', target: 'self', cd: [4, 4, 3], power: [0.25, 0.3, 0.35], turns: 2, desc: 'Dig in for 2 turns: take {a}% less damage and shoot 1 tile farther.', a: 'power', fx: 'entrench', sfx: 'block' },
 };
 
 export const PASSIVES = {
@@ -94,7 +99,7 @@ export const PASSIVES = {
   arcane_surge: { name: 'Arcane Surge', power: [0.25, 0.35, 0.45], desc: 'Her attacks and spells ignore {a}% of the target\'s defence.' },
   mending_aura: { name: 'Mending Aura', power: [0.05, 0.07, 0.09], desc: 'At the start of your turn, Osric and allies next to him heal {a}% of their health.' },
   bloodlust: { name: 'Bloodlust', power: [0.3, 0.4, 0.5], desc: 'Gains {a}% attack for every 100% of health he is missing (so +{h}% at half health).' },
-  ambush: { name: 'Ambush', power: [0.15, 0.25, 0.35], desc: 'Her attacks are never countered, and deal {a}% more to a target with no ally beside it.' },
+  ambush: { name: 'Ambush', power: [0.2, 0.3, 0.4], desc: 'Deals {a}% more damage to a target with no ally beside it.' },
   hexcraft: { name: 'Hexcraft', power: [0.15, 0.2, 0.25], desc: 'Enemies he damages deal {a}% less damage for a turn.' },
   siege_master: { name: 'Siege Master', power: [0.4, 0.6, 0.8], desc: '+{a}% damage to buildings, and her shots ignore forest and village cover.' },
 };

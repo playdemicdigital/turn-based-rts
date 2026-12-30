@@ -217,7 +217,33 @@ export function openChest(profile, kind, seed) {
 // campaign
 // ---------------------------------------------------------------------------------------------
 // squad entries are hero ids or troop/monster types; `lvl` is the enemy level.
+// The campaign in play: sixteen Conquest stages. The ids are what a save stores its stars under,
+// so they stay the same whatever a stage turns into. A stage's level is about the level two heroes
+// have reached by then when every stage before it was won once (node tools/tests/bots.mjs 8 stages
+// shows how a stand-in player fares).
 export const STAGES = [
+  { id: 's1', name: 'Goblin Raid', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', troopBonus: 0, squad: ['grunt', 'gobarcher'], text: 'Raiders have built a war camp across the river. Take the villages, train a few troops and burn it down.', seed: 11 },
+  { id: 's2', name: 'First Banner', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', squad: ['berserker'], text: 'This camp has a champion of its own. Hold more villages than he does and the gold will do the rest.', seed: 23 },
+  { id: 's3', name: 'The Exile', mode: 'conquest', lvl: 2, bot: 'easy', banner: 'horde', boss: 'berserker', squad: ['berserker'], text: 'An orc champion holds the pass. Break his camp and he may respect you enough to join.', seed: 31, unlock: 'berserker' },
+  { id: 's4', name: 'River Crossing', mode: 'conquest', lvl: 3, bot: 'easy', banner: 'horde', squad: ['shaman', 'berserker'], text: 'Three bridges, one river, and a horde on the far bank.', seed: 47 },
+  { id: 's5', name: 'Bone Field', mode: 'conquest', lvl: 4, bot: 'normal', banner: 'horde', squad: ['shaman', 'troll'], text: 'An old battlefield that refuses to stay buried, and a horde that likes it that way.', seed: 53 },
+  { id: 's6', name: 'Shadows', mode: 'conquest', lvl: 4, bot: 'normal', banner: 'kingdom', boss: 'rogue', squad: ['rogue', 'bowman'], text: 'Someone has been thinning the patrols from a hidden keep. Catch her if you can.', seed: 61, unlock: 'rogue' },
+  { id: 's7', name: 'Ashfang Outpost', mode: 'conquest', lvl: 5, bot: 'normal', banner: 'horde', squad: ['berserker', 'shaman'], text: 'A fortified outpost guards the road into the Ashfang hills.', seed: 71 },
+  { id: 's8', name: 'Troll Bridge', mode: 'conquest', lvl: 5, bot: 'normal', banner: 'horde', squad: ['troll', 'troll', 'gobarcher'], text: 'The toll is two gold or one arm. They are not fussy which.', seed: 83 },
+  { id: 's9', name: 'The Hexer', mode: 'conquest', lvl: 6, bot: 'normal', banner: 'horde', boss: 'shaman', squad: ['shaman', 'wolfrider'], text: 'A goblin shaman is selling curses to both sides. Make him pick one.', seed: 97, unlock: 'shaman' },
+  { id: 's10', name: 'Siege Lines', mode: 'conquest', lvl: 6, bot: 'normal', banner: 'kingdom', squad: ['engineer', 'knight'], text: 'A rebel lord has dug in behind stone walls and powder kegs.', seed: 101 },
+  { id: 's11', name: 'Mirror Company', mode: 'conquest', lvl: 7, bot: 'hard', banner: 'kingdom', squad: ['knight', 'ranger', 'bowman'], text: 'A rival free company wants your contracts. All of them.', seed: 113 },
+  { id: 's12', name: 'Powder and Steel', mode: 'conquest', lvl: 7, bot: 'hard', banner: 'kingdom', boss: 'engineer', squad: ['engineer', 'champion'], text: 'The rebel lord\'s dwarf engineer is open to a better offer, after a fair fight.', seed: 127, unlock: 'engineer' },
+  { id: 's13', name: 'The Long March', mode: 'conquest', lvl: 7, bot: 'hard', banner: 'horde', squad: ['rogue', 'berserker'], text: 'Deep in Ashfang country, far from any friendly wall.', seed: 131 },
+  { id: 's14', name: 'Warlord\'s Guard', mode: 'conquest', lvl: 8, bot: 'hard', banner: 'horde', squad: ['berserker', 'rogue'], text: 'The warlord\'s chosen stand between you and the gates.', seed: 149 },
+  { id: 's15', name: 'Ashfang Gates', mode: 'conquest', lvl: 8, bot: 'hard', banner: 'horde', squad: ['shaman', 'engineer', 'gobarcher'], text: 'The last fortress of the horde. Break it.', seed: 157 },
+  { id: 's16', name: 'The Warchief', mode: 'conquest', lvl: 9, bot: 'hard', banner: 'horde', boss: 'berserker', squad: ['berserker', 'shaman'], text: 'He has been waiting for someone worth the trouble.', seed: 163 },
+];
+
+// The campaign as it was while Skirmish was part of the game (ten of its stages were squad
+// skirmishes). Nothing uses it now: it is kept for when the mode comes back (see SKIRMISH in
+// js/config.js).
+export const STAGES_WITH_SKIRMISH = [
   { id: 's1', name: 'Goblin Raid', mode: 'skirmish', lvl: 1, bot: 'easy', banner: 'horde', troopBonus: 0, squad: ['grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'Raiders have crossed the Valemark border. Drive them off.', seed: 11 },
   { id: 's2', name: 'First Banner', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', squad: ['berserker'], text: 'Take the villages, raise an army and burn the war camp.', seed: 23 },
   { id: 's3', name: 'The Exile', mode: 'skirmish', lvl: 3, bot: 'easy', banner: 'horde', boss: 'berserker', squad: ['berserker', 'grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'An orc champion blocks the pass. Beat him and he may respect you enough to join.', seed: 31, unlock: 'berserker' },
@@ -241,10 +267,17 @@ export function stageUnlocked(profile, index) { return index === 0 || !!profile.
 /** The opponent of a campaign stage, as a createGame player. */
 export function stagePlayer(stage) {
   const conquest = stage.mode === 'conquest';
-  const quality = stage.bot === 'easy' ? 0.6 : stage.bot === 'hard' ? (conquest ? 1.05 : 1.15) : (conquest ? 0.85 : 0.95);
-  const bonus = stage.troopBonus ?? 2;                               // plain troops fight above their level
-  const heroes = stage.squad.map((type) => (UNITS[type].hero ? botHero(type, stage.lvl + (stage.boss === type ? 2 : 0), quality * (stage.boss === type ? 1.25 : 1)) : { type, level: Math.min(MAX_LEVEL, stage.lvl + bonus) }));
-  const rank = stage.bot === 'easy' ? 0 : Math.min(4, Math.floor(stage.lvl / (stage.bot === 'hard' ? 5 : 6)));
+  // how good the enemy heroes' gear is, by difficulty (a Conquest enemy also has an army)
+  const quality = conquest ? { easy: 0.5, normal: 0.6, hard: 0.7 }[stage.bot] : { easy: 0.6, normal: 0.95, hard: 1.15 }[stage.bot];
+  const bonus = stage.troopBonus ?? (conquest ? 0 : 2);              // skirmish troops fight above their level
+  const boss = (type) => stage.boss === type;
+  // a boss is a level or two above the stage and better equipped
+  const lift = conquest ? (stage.bot === 'easy' ? 0 : 1) : 2, edge = conquest ? 1.1 : 1.25;
+  const heroes = stage.squad.map((type) => (UNITS[type].hero
+    ? botHero(type, stage.lvl + (boss(type) ? lift : 0), quality * (boss(type) ? edge : 1))
+    : { type, level: Math.min(MAX_LEVEL, stage.lvl + bonus) }));
+  // warband upgrades: none for a Conquest enemy, so the player's own upgrades are a real edge
+  const rank = stage.bot === 'easy' || conquest ? 0 : Math.min(4, Math.floor(stage.lvl / (stage.bot === 'hard' ? 5 : 6)));
   return { name: stage.banner === 'horde' ? 'Ashfang Horde' : 'Rebel Company', banner: stage.banner, bot: stage.bot, heroes, upgrades: { infantry: rank, ranged: rank, cavalry: rank, heavy: rank, treasury: rank, masonry: rank } };
 }
 
@@ -280,7 +313,7 @@ export function applyMatchResult(profile, state, me, info) {
   const foe = state.players[me === 0 ? 1 : 0];
   const lvl = info.kind === 'stage' ? STAGES[info.stageIndex].lvl : foe.level;
   const rng = makeRng((info.seed >>> 0) ^ 0x7f4a7c15);
-  const out = { won, draw, gold: 0, gems: 0, chests: [], heroes: [], stars: 0, firstClear: false, unlocked: null };
+  const out = { won, draw, gold: 0, gems: 0, chests: [], heroes: [], stars: 0, firstClear: false, unlocked: null, goldBefore: profile.gold, gemsBefore: profile.gems };
   out.gold = won ? 60 + 12 * lvl : draw ? 35 + 6 * lvl : 20 + 4 * lvl;
   // hero experience: everyone in the squad shares it, with a bonus for what each did
   const pl = state.players[me];
@@ -291,9 +324,10 @@ export function applyMatchResult(profile, state, me, info) {
     const hero = profile.heroes[spec.type];
     if (!hero) return;
     const xp = Math.round(base * (1 + 0.4 * Math.min(1, done(slot) * pl.heroes.length * 0.5)));
-    const before = hero.level;
+    const before = hero.level, xpBefore = hero.xp;
     const gained = grantXp(hero, xp);
-    out.heroes.push({ id: spec.type, xp, from: before, to: hero.level, gained });
+    // xpBefore and xpAfter are the experience inside the level (what the bar shows) before and after
+    out.heroes.push({ id: spec.type, xp, from: before, to: hero.level, gained, xpBefore, xpAfter: hero.xp });
   });
   // chests: the ones picked up on the map, plus a victory chest
   for (const tier of pl.stats.loot) out.chests.push(tier >= 2 ? 'iron' : 'wood');

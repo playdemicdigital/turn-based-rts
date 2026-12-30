@@ -12,7 +12,7 @@ import { loadArt } from './ui/art.js';
 import { initAudio, unlockAudio, sfx, music, setVolumes } from './audio.js';
 import { loadProfile, saveProfile, resetProfile, loadMatch, saveMatch } from './save.js';
 import { Net, makeCode } from './net/net.js';
-import { BUILD, HOSTED_URL } from './config.js';
+import { BUILD, HOSTED_URL, MODES } from './config.js';
 
 const app = {
   profile: null, view: null, hud: null, match: null, room: null, screen: 'home', lastResult: null,
@@ -121,6 +121,7 @@ const app = {
     this.match.dispose(); this.match = null;
     this.hud.detach();
     this.view.clearBoard();
+    this.view.paused = false;
     document.body.classList.remove('in-battle');
     this.go('home');
   },
@@ -132,6 +133,7 @@ const app = {
     this.hud.detach();
     this.lastResult = result;
     music(null);
+    this.view.paused = true;                          // the board rests under the results, so their show runs smoothly
     screens.results(this, result, m.state, m.me);
   },
   /** Put the finished match away and go on: to `dest` if given, else wherever the match came from. */
@@ -141,6 +143,7 @@ const app = {
     if (this.match) { this.match.dispose(online); this.match = null; }
     if (this.room && !online) this.leaveRoom();
     this.view?.clearBoard();
+    if (this.view) this.view.paused = false;
     document.body.classList.remove('in-battle');
     if (online) this.wireRoom();
     if (dest) this.go(...dest); else if (online) this.go('friend'); else if (info?.kind === 'stage') this.go('campaign'); else this.go('home');
@@ -155,7 +158,7 @@ const app = {
   openRoom(code, host, resuming = false) {
     this.leaveRoom();
     const net = new Net();
-    this.room = { code, host, net, state: { status: 'connecting', peer: null, mode: 'skirmish', error: null }, resuming };
+    this.room = { code, host, net, state: { status: 'connecting', peer: null, mode: MODES[0], error: null }, resuming };
     this.wireRoom();
     net.open(code, host, () => ({ name: this.profile.name, loadout: this.loadout(), mode: this.room?.state.mode, playing: this.match && !this.match.ended ? { cmds: this.match.state.cmds, hash: hashState(this.match.state) } : null }))
       .catch((err) => { if (this.room?.net === net) { this.room.state.status = 'error'; this.room.state.error = err.message; this.redrawRoom(); } });

@@ -6,7 +6,7 @@ import {
 } from './sim/game.js';
 import { nextCommand } from './sim/ai.js';
 import { UNITS, RULES } from './sim/data.js';
-import { key, dist } from './sim/hex.js';
+import { key, dist, disk } from './sim/hex.js';
 import { sfx } from './audio.js';
 import { toast } from './ui/dom.js';
 
@@ -197,6 +197,8 @@ export class Match {
       this.reach = null;
       // someone else's unit: show how far it could come
       if (u.owner !== this.me && u.owner >= 0 && !hasStatus(u, 'stun')) this.view.highlight('threat', [...reachable(this.state, u, hasStatus(u, 'root') ? 0 : u.mov).values()].filter((n) => n.stop));
+      // a monster stays put: show the ground it strikes at the end of a round
+      if (u.owner === -1) this.view.highlight('danger', disk(u.q, u.r, RULES.monsterReach).filter(([q, r]) => q !== u.q || r !== u.r));
     }
     if (!quiet) sfx('select');
     this.hud.showUnit(u);
@@ -289,7 +291,7 @@ export class Match {
     let from = null, path = null;
     if (inAttackRange(st, u, goal)) from = [u.q, u.r];
     else if (!u.moved && this.reach) {
-      // the best tile to strike from: out of reach of a counter if possible, then the shortest walk
+      // the best tile to strike from: shooters keep their distance, then the shortest walk
       let best = null, bestScore = -Infinity;
       for (const n of this.reach.values()) {
         if (!n.stop || n.cost === 0 || !inAttackRange(st, u, goal, n.q, n.r)) continue;
@@ -304,7 +306,8 @@ export class Match {
     if (target) {
       const f = forecast(st, u, target, from[0], from[1]);
       text = `Attack ${UNITS[target.type].name}: ${f.min}-${f.max} damage${f.kill ? ' (defeats it)' : ''}`;
-      sub = f.counter ? `It strikes back for ${f.counter.min}-${f.counter.max}` : f.kill ? '' : 'No counter-attack';
+      // (f.counter is only set when the counter-attack rule is switched on in sim/data.js)
+      sub = f.counter ? `It strikes back for ${f.counter.min}-${f.counter.max}` : f.kill ? '' : `It has ${target.hp} of ${target.maxHp} health`;
     } else {
       const d = damageVsBuilding(st, u, building);
       text = `Attack the stronghold: about ${Math.max(1, Math.round(d))} damage`;

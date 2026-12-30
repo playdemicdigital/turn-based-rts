@@ -42,6 +42,15 @@
   "star": [
    "star.mp3"
   ],
+  "reward_slam": [
+   "reward_slam.mp3"
+  ],
+  "count": [
+   "count.mp3"
+  ],
+  "xp_fill": [
+   "xp_fill.mp3"
+  ],
   "match_start": [
    "match_start.mp3"
   ],

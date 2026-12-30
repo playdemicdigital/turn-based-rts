@@ -6,13 +6,21 @@ mages, orcs and goblins across floating hexagon islands.
 **Play:** https://playdemicdigital.github.io/turn-based-rts/ (on a phone: open it in the browser and
 choose "Add to Home Screen" to install it as an app).
 
-- **Skirmish**: four heroes a side, last squad standing wins (about 10 minutes).
 - **Conquest**: capture villages for gold, train troops, destroy the enemy stronghold (15-25 minutes).
 - **Campaign** of 16 stages, free battles against bots (easy, normal, hard), and **1 v 1 online**
   against a friend through a room link.
 - **RPG progress**: eight heroes with levels, two skills and a passive each (three ranks), gear in
   three slots with five rarities, chests, item upgrades and lasting warband upgrades. Progress counts
   everywhere, also against friends. It is stored on the device; Settings has a save code to move it.
+
+## Switched off, kept for later
+
+- **Skirmish** (four heroes a side, last squad standing, about 10 minutes) is not offered in the
+  menus. Its rules, maps, bot and old campaign stages are all still in the code: set `SKIRMISH` to
+  `true` in `js/config.js` to show it again in the Battle and Friend screens, and see
+  `STAGES_WITH_SKIRMISH` in `js/sim/progression.js` for the campaign that mixed both modes.
+- **Counter-attacks** (a unit that survives a basic attack striking back at once) are off:
+  `RULES.counter` in `js/sim/data.js`. Nobody strikes back during the attacker's turn.
 
 ## How it is built
 
@@ -31,7 +39,7 @@ assets as JSON, JPEG, PNG and MP3. This branch (`gh-pages`) is what GitHub Pages
 | `js/sim/ai.js` | The bot |
 | `js/sim/progression.js` | Levels, gear, chests, campaign stages, match rewards |
 | `js/render/` | The 3D view: `world.js` (island), `actors.js` (units), `view.js` (camera, highlights, effects, event playback), `models.js` and `assets.js` (loading) |
-| `js/ui/` | Menus (`screens.js`), battle HUD (`hud.js`), helpers |
+| `js/ui/` | Menus (`screens.js`), the animated results screen (`results.js`), battle HUD (`hud.js`), helpers |
 | `js/net/net.js` | Online rooms over WebRTC (PeerJS and its free public server) |
 | `js/audio.js`, `js/save.js`, `js/config.js` | Sound, saving, build label |
 | `assets/models/` | 3D models as `<name>.mesh.json` or `.rig.json` (skinned, with clips) plus `.color.jpg` |
@@ -65,9 +73,11 @@ Tests:
 
 ```
 node tools/tests/fuzz.mjs 200          # random legal play: rules never break, two copies stay in step
-node tools/tests/bots.mjs 20           # bot against bot: games finish, balance by side and level
-node tools/tests/bots.mjs 10 stages    # every campaign stage with a stand-in player
+node tools/tests/bots.mjs 20           # bot against bot: games finish, balance by side, level and turn order
+node tools/tests/bots.mjs 10 stages    # every campaign stage with a stand-in player at the stage's level
+node tools/tests/bots.mjs 120 heroes   # how often each hero is on the winning side in Conquest
 node tools/tests/online.cjs skirmish   # two browsers play an online match through a local PeerJS server
+                                       # (the short mode keeps this test quick; `conquest` works too)
 ```
 
 ## Credits

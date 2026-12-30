@@ -123,7 +123,7 @@ export function createGame(setup) {
     for (const k of ['infantry', 'ranged', 'cavalry', 'heavy', 'treasury', 'masonry']) up[k] = clamp(Math.floor(+p.upgrades?.[k] || 0), 0, 5);
     state.players.push({
       id: i, name: String(p.name || `Player ${i + 1}`).slice(0, 18), banner: BANNERS[p.banner] ? p.banner : (i ? 'horde' : 'kingdom'),
-      bot: p.bot || null, gold: mode === 'conquest' ? RULES.conquest.startGold + up.treasury * 5 : 0, upgrades: up,
+      bot: p.bot || null, gold: mode === 'conquest' ? RULES.conquest.startGold + up.treasury * 5 + (i === 1 ? RULES.conquest.secondGold : 0) : 0, upgrades: up,
       level: Math.max(...heroes.map((h) => h.level)), heroes,
       stats: { dmg: 0, kills: 0, heal: 0, captures: 0, recruits: 0, loot: [], gold: 0, heroDeaths: 0 },
     });
@@ -282,13 +282,14 @@ export function damageVsBuilding(state, a, b, opt = {}) {
   if (def.kind === 'ranged') x *= RULES.rangedVsStructure;
   if (def.kind === 'magic') x *= RULES.magicVsStructure;
   if (def.siege) x *= def.siege;
-  if (a.type === 'engineer' && a.ranks) x *= (1 + atRank(PASSIVES.siege_master, a.ranks[2]).power) / RULES.rangedVsStructure;
+  if (a.type === 'engineer' && a.ranks) x *= 1 + atRank(PASSIVES.siege_master, a.ranks[2]).power;   // on top of the ranged penalty
   x *= RULES.defK / (RULES.defK + b.def);
   return x;
 }
 
 /** Would the defender strike back after a basic attack from (fromQ, fromR)? */
 export function wouldCounter(state, a, d, fromQ = a.q, fromR = a.r) {
+  if (!RULES.counter) return false;
   if (hasStatus(d, 'stun')) return false;
   if (a.type === 'rogue' && a.ranks) return false;
   const dd = dist(fromQ, fromR, d.q, d.r);
@@ -513,8 +514,8 @@ function runSkill(state, u, idx, q, r, ev) {
       for (const x of enemiesIn(area)) hit(state, u, x, { mult: x.q === q && x.r === r ? v.mult : v.mult * v.splash }, ev);
       break;
     case 'powder_keg':
-      for (const x of enemiesIn(area)) hit(state, u, x, { mult: v.mult }, ev);
-      for (const b of state.buildings) if (b.kind === 'keep' && b.owner !== u.owner && b.hp > 0 && area.some(([aq, ar]) => b.q === aq && b.r === ar)) hitBuilding(state, u, b, { mult: v.mult }, ev);
+      for (const x of enemiesIn(area)) hit(state, u, x, { mult: x.q === q && x.r === r ? v.mult : v.mult * v.splash }, ev);
+      for (const b of state.buildings) if (b.kind === 'keep' && b.owner !== u.owner && b.hp > 0 && area.some(([aq, ar]) => b.q === aq && b.r === ar)) hitBuilding(state, u, b, { mult: b.q === q && b.r === r ? v.mult : v.mult * v.splash }, ev);
       break;
     case 'frost_ring':
       for (const x of enemiesIn(area)) { hit(state, u, x, { mult: v.mult }, ev); if (alive(x)) addStatus(state, x, 'root', 1, 0, ev); }
@@ -580,9 +581,11 @@ function startTurn(state, p, ev) {
   ev.push({ e: 'turn', p, round: state.round });
   if (state.mode === 'conquest') {
     const villages = state.buildings.filter((b) => b.kind === 'village' && b.owner === p).length;
-    const income = RULES.conquest.keepIncome + villages * RULES.conquest.villageIncome;
+    // the side that moves first gets no income on its first turn, so the other side gets none
+    // on its first turn either
+    const income = state.round === 1 ? 0 : RULES.conquest.keepIncome + villages * RULES.conquest.villageIncome;
     pl.gold += income; pl.stats.gold += income;
-    ev.push({ e: 'income', p, amt: income, gold: pl.gold });
+    if (income) ev.push({ e: 'income', p, amt: income, gold: pl.gold });
     for (const b of state.buildings) if (b.owner === p) b.used = false;
     // fallen heroes come back beside the keep
     const keep = keepOf(state, p), foe = keepOf(state, enemyOf(p)) || { q: 0, r: 0 };
@@ -637,14 +640,18 @@ function startTurn(state, p, ev) {
   }
 }
 
-function scoreOf(state, p) {
-  const units = unitsOf(state, p);
-  let s = units.reduce((sum, u) => sum + u.hp / u.maxHp, 0) * 10;
+/**
+ * Points of a side when a match runs out of rounds. In Conquest they come from the whole match,
+ * not from the last move: the health left in the stronghold (up to 100) plus a tenth of all the
+ * gold the side has earned (villages held, captures, kills, chests). Counting what is held at the
+ * final moment would hand the match to whoever moves last.
+ */
+export function scoreOf(state, p) {
   if (state.mode === 'conquest') {
     const keep = keepOf(state, p);
-    s += (keep ? keep.hp / keep.maxHp : 0) * 100 + state.buildings.filter((b) => b.kind === 'village' && b.owner === p).length * 10;
+    return Math.round((keep ? keep.hp / keep.maxHp : 0) * 100) + Math.round(state.players[p].stats.gold / 10);
   }
-  return Math.round(s * 100);
+  return Math.round(unitsOf(state, p).reduce((sum, u) => sum + u.hp / u.maxHp, 0) * 1000);
 }
 
 function endTurn(state, ev) {
@@ -657,7 +664,8 @@ function endTurn(state, ev) {
     }
   }
   if (p === 1) {
-    // monsters strike whoever stands next to them
+    // monsters strike once at the end of the round: the nearest enemy within their reach
+    // (weaker when it is not next to them)
     for (const m of state.units.filter((u) => u.owner === -1).sort((a, b) => a.id - b.id)) {
       if (!state.units.includes(m) || state.winner !== null) continue;
       const poison = hasStatus(m, 'poison');
@@ -668,10 +676,11 @@ function endTurn(state, ev) {
         if (m.hp <= 0) { killUnit(state, m, null, ev); continue; }
       }
       if (hasStatus(m, 'stun')) continue;
-      const foes = state.units.filter((x) => x.owner >= 0 && dist(x.q, x.r, m.q, m.r) === 1).sort((a, b) => a.hp - b.hp || a.id - b.id);
+      const far = (x) => dist(x.q, x.r, m.q, m.r);
+      const foes = state.units.filter((x) => x.owner >= 0 && far(x) <= RULES.monsterReach).sort((a, b) => far(a) - far(b) || a.hp - b.hp || a.id - b.id);
       if (!foes.length) continue;
       ev.push({ e: 'attack', u: m.id, target: foes[0].id });
-      hit(state, m, foes[0], { basic: true }, ev);
+      hit(state, m, foes[0], { basic: true, mult: far(foes[0]) > 1 ? RULES.monsterFarMult : 1 }, ev);
     }
     for (const m of state.units.filter((u) => u.owner === -1)) {
       for (let i = m.st.length - 1; i >= 0; i--) if (--m.st[i].turns <= 0) m.st.splice(i, 1);

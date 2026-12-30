@@ -11,7 +11,10 @@ import { h, btn, clear, put, $, toast, modal, confirmBox } from './dom.js';
 import { art, thumb, bg } from './art.js';
 import { sfx, music, setVolumes } from '../audio.js';
 import { exportCode, importCode } from '../save.js';
-import { BUILD, HOSTED_URL } from '../config.js';
+import { BUILD, HOSTED_URL, MODES } from '../config.js';
+
+const modeName = (mode) => (mode === 'conquest' ? 'Conquest' : 'Skirmish');
+const manyModes = MODES.length > 1;
 
 const root = () => $('screen');
 const coin = () => h('img.coin', { src: art('coin'), alt: 'gold' });
@@ -69,7 +72,7 @@ export function campaign(app) {
     const open = stageUnlocked(p, i), stars = p.stages[s.id] || 0;
     return h(`button.stage${open ? '' : '.locked'}${stars ? '.done' : ''}`, { type: 'button', onclick: () => { if (!open) { toast('Clear the stage before it first'); sfx('ui_error'); return; } sfx('ui_tap'); stageSheet(app, i); } },
       h('i', String(i + 1)),
-      h('div', h('b', s.name), h('small', `${s.mode === 'conquest' ? 'Conquest' : 'Skirmish'} · enemy level ${s.lvl}${s.unlock && !p.heroes[s.unlock].unlocked ? ` · wins ${UNITS[s.unlock].name}` : ''}`)),
+      h('div', h('b', s.name), h('small', `${manyModes ? `${modeName(s.mode)} · ` : ''}Enemy level ${s.lvl}${s.unlock && !p.heroes[s.unlock].unlocked ? ` · wins ${UNITS[s.unlock].name}` : ''}`)),
       h('em', open ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒'));
   })));
 }
@@ -104,13 +107,15 @@ function bannerRow(app) {
 // ---------------------------------------------------------------------------------------------
 export function battle(app, opt = {}) {
   const p = app.profile;
-  const cfg = app.battleCfg || (app.battleCfg = { mode: 'skirmish', level: 'normal', foe: 'horde' });
+  const cfg = app.battleCfg || (app.battleCfg = { mode: MODES[0], level: 'normal', foe: 'horde' });
   Object.assign(cfg, opt);
+  if (!MODES.includes(cfg.mode)) cfg.mode = MODES[0];
   const body = h('div.setup');
   const draw = () => {
     put(clear(body),
-      h('div.modes', ['skirmish', 'conquest'].map((mode) => h(`button.modecard${cfg.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { sfx('ui_tap'); cfg.mode = mode; draw(); } },
-        h('b', mode === 'conquest' ? 'Conquest' : 'Skirmish'), h('small', mode === 'conquest' ? 'Villages, gold, troops, strongholds · 15-25 min' : 'Squad against squad · about 10 min')))),
+      manyModes ? h('div.modes', MODES.map((mode) => h(`button.modecard${cfg.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { sfx('ui_tap'); cfg.mode = mode; draw(); } },
+        h('b', modeName(mode)), h('small', mode === 'conquest' ? 'Villages, gold, troops, strongholds · 15-25 min' : 'Squad against squad · about 10 min'))))
+        : [h('div.modeart', { style: bg('mode-conquest') }, h('h3', 'Conquest')), h('p.dim', 'Capture villages for gold, train troops and destroy the enemy stronghold. A match takes 15 to 25 minutes.')],
       h('div.lbl', 'Bot difficulty'),
       h('div.seg', ['easy', 'normal', 'hard'].map((lv) => h(`button${cfg.level === lv ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); cfg.level = lv; draw(); } }, lv[0].toUpperCase() + lv.slice(1)))),
       h('div.lbl', 'Your squad'),
@@ -131,7 +136,7 @@ export function squadPicker(app, mode, done) {
   const grid = h('div.herogrid');
   const head = h('p.dim');
   const draw = () => {
-    head.textContent = `Choose ${n} heroes for ${mode === 'conquest' ? 'Conquest' : 'Skirmish'} (${pick.length}/${n})`;
+    head.textContent = `Choose ${n} heroes${manyModes ? ` for ${modeName(mode)}` : ''} (${pick.length}/${n})`;
     put(clear(grid), HERO_IDS.filter((id) => p.heroes[id].unlocked).map((id) => h(`button.herocard${pick.includes(id) ? '.on' : ''}`, { type: 'button', onclick: () => {
       if (pick.includes(id)) pick = pick.filter((x) => x !== id); else if (pick.length < n) pick.push(id); else { toast(`Only ${n} heroes: tap one to remove it first`); sfx('ui_error'); return; }
       sfx('ui_tap'); draw();
@@ -196,21 +201,24 @@ export function hero(app, id) {
   ], { back: () => app.go('heroes'), cls: 'heropage' });
 }
 
+/** Who wears an item, if anyone (a hero id). */
+function wearerOf(p, item) { return HERO_IDS.find((id) => p.heroes[id].gear[item.slot] === item.id) || null; }
+
+/**
+ * Choose what a hero wears in one slot. Only spare gear is offered, next to what the hero
+ * already wears there: gear on another hero has to be taken off that hero first.
+ */
 function gearPicker(app, heroId, slot) {
   const p = app.profile, hr = p.heroes[heroId];
-  const list = p.items.filter((i) => i.slot === slot).sort((a, b) => itemPower(b) - itemPower(a));
-  const owner = (item) => HERO_IDS.find((id) => p.heroes[id].gear[slot] === item.id);
+  const all = p.items.filter((i) => i.slot === slot);
+  const list = all.filter((i) => { const on = wearerOf(p, i); return !on || on === heroId; }).sort((a, b) => (hr.gear[slot] === b.id) - (hr.gear[slot] === a.id) || itemPower(b) - itemPower(a));
   const m = modal([
     h('h3', `Choose a ${slot}`),
-    list.length ? null : h('p.dim', 'Nothing for this slot yet. Open chests in the Armory to find gear.'),
-    h('div.itemlist', list.map((item) => {
-      const on = owner(item);
-      return h(`button.itemrow.r${item.rarity}${hr.gear[slot] === item.id ? '.on' : ''}`, { type: 'button', onclick: () => {
-        if (on && on !== heroId) p.heroes[on].gear[slot] = null;
-        hr.gear[slot] = item.id; app.save(); sfx('ui_equip'); m.close(); app.go('hero', heroId);
-      } }, h('i', { style: bg(`item-${item.base}`) }), h('div', h('b', `${item.name}${item.up ? ` +${item.up}` : ''}`), h('small', statLine(itemStats(item))), on && on !== heroId ? h('small.dim', `Worn by ${UNITS[on].name}`) : null), h('em', String(itemPower(item))));
-    })),
-    h('div.row', hr.gear[slot] !== null ? btn('btn.ghost', 'Take off', () => { hr.gear[slot] = null; app.save(); m.close(); app.go('hero', heroId); }) : null, btn('btn.ghost', 'Close', () => m.close(), { sound: 'ui_back' })),
+    list.length ? null : h('p.dim', all.length ? `Every ${slot} you own is worn by another hero.` : 'Nothing for this slot yet. Open chests in the Armory to find gear.'),
+    h('div.itemlist', list.map((item) => h(`button.itemrow.r${item.rarity}${hr.gear[slot] === item.id ? '.on' : ''}`, { type: 'button', onclick: () => {
+      hr.gear[slot] = item.id; app.save(); sfx('ui_equip'); m.close(); app.go('hero', heroId);
+    } }, h('i', { style: bg(`item-${item.base}`) }), h('div', h('b', `${item.name}${item.up ? ` +${item.up}` : ''}`), h('small', statLine(itemStats(item))), hr.gear[slot] === item.id ? h('small.dim', 'Worn now') : null), h('em', String(itemPower(item)))))),
+    h('div.row', hr.gear[slot] !== null ? btn('btn.ghost', 'Take off', () => { hr.gear[slot] = null; app.save(); sfx('ui_equip'); m.close(); app.go('hero', heroId); }) : null, btn('btn.ghost', 'Close', () => m.close(), { sound: 'ui_back' })),
   ]);
 }
 
@@ -234,12 +242,19 @@ export function armory(app, tab = app.armoryTab || 'chests') {
         }));
     }));
   } else if (tab === 'items') {
+    // Spare gear is what can be handed out, so it is what shows first; gear that heroes wear
+    // has its own list.
     const worn = new Map();
     for (const id of HERO_IDS) for (const s of SLOTS) if (p.heroes[id].gear[s] !== null) worn.set(p.heroes[id].gear[s], id);
-    const list = p.items.slice().sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a));
-    body = list.length ? h('div.itemgrid', list.map((item) => h(`button.item.r${item.rarity}`, { type: 'button', onclick: () => { sfx('ui_tap'); itemSheet(app, item); } },
+    const sorted = p.items.slice().sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a));
+    const spare = sorted.filter((i) => !worn.has(i.id)), used = sorted.filter((i) => worn.has(i.id));
+    const show = app.armoryShow === 'worn' && used.length ? 'worn' : 'spare';
+    const list = show === 'worn' ? used : spare;
+    const pick = h('div.seg.sub', [['spare', `Spare (${spare.length})`], ['worn', `Worn (${used.length})`]].map(([id, label]) => h(`button${show === id ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); app.armoryShow = id; app.go('armory', 'items'); } }, label)));
+    const grid = list.length ? h('div.itemgrid', list.map((item) => h(`button.item.r${item.rarity}`, { type: 'button', onclick: () => { sfx('ui_tap'); itemSheet(app, item); } },
       h('i', { style: bg(`item-${item.base}`) }), item.up ? h('em', `+${item.up}`) : null, worn.has(item.id) ? h('span.worn', { style: { backgroundImage: `url(${thumb(worn.get(item.id))})` } }) : null)))
-      : h('p.dim.center', 'No gear yet. Open a chest to find your first items.');
+      : h('p.dim.center', p.items.length ? (show === 'worn' ? 'No hero wears anything yet.' : 'No spare gear: everything you own is worn. Open a chest to find more.') : 'No gear yet. Open a chest to find your first items.');
+    body = p.items.length ? [pick, grid] : grid;
   } else {
     body = h('div.upgrades', h('p.dim', 'Lasting upgrades for your Conquest army.'), Object.entries(UPGRADES).map(([id, u]) => {
       const rank = p.upgrades[id] || 0, cost = upgradeCost(rank);
@@ -255,19 +270,27 @@ export function armory(app, tab = app.armoryTab || 'chests') {
 
 function itemSheet(app, item) {
   const p = app.profile, R = RARITY[item.rarity];
-  const wornBy = HERO_IDS.find((id) => p.heroes[id].gear[item.slot] === item.id);
+  const wornBy = wearerOf(p, item);
   const cost = upgradeItemCost(item);
+  const strip = () => { for (const o of HERO_IDS) if (p.heroes[o].gear[item.slot] === item.id) p.heroes[o].gear[item.slot] = null; };
   const m = modal([
-    h('div.sheethead', h(`i.itemicon.r${item.rarity}`, { style: bg(`item-${item.base}`) }), h('div', h('h3', { style: { color: R.color } }, `${item.name}${item.up ? ` +${item.up}` : ''}`), h('p.dim', `${R.name} ${item.slot} · item level ${item.ilvl} · power ${itemPower(item)}`), h('p', statLine(itemStats(item))), wornBy ? h('p.dim', `Worn by ${UNITS[wornBy].name}`) : null)),
-    h('div.lbl', 'Equip on'),
-    h('div.faces', HERO_IDS.filter((id) => p.heroes[id].unlocked).map((id) => h(`button.fpick${wornBy === id ? '.on' : ''}`, { type: 'button', onclick: () => {
-      for (const o of HERO_IDS) if (p.heroes[o].gear[item.slot] === item.id) p.heroes[o].gear[item.slot] = null;
-      p.heroes[id].gear[item.slot] = item.id; app.save(); sfx('ui_equip'); m.close(); app.go('armory', 'items'); toast(`${UNITS[id].name} equipped it`);
-    } }, face(id, '.sm')))),
+    h('div.sheethead', h(`i.itemicon.r${item.rarity}`, { style: bg(`item-${item.base}`) }), h('div', h('h3', { style: { color: R.color } }, `${item.name}${item.up ? ` +${item.up}` : ''}`), h('p.dim', `${R.name} ${item.slot} · item level ${item.ilvl} · power ${itemPower(item)}`), h('p', statLine(itemStats(item))))),
+    wornBy
+      // worn gear stays with its hero until it is taken off
+      ? h('div.wornby', face(wornBy, '.sm'), h('div', h('b', `Worn by ${UNITS[wornBy].name}`), h('small', 'Take it off to give it to another hero.')),
+        btn('btn.small', 'Take off', () => { strip(); app.save(); sfx('ui_equip'); m.close(); app.armoryShow = 'spare'; app.go('armory', 'items'); toast(`${UNITS[wornBy].name} took it off`); }))
+      : [h('div.lbl', 'Equip on'),
+        h('div.faces', HERO_IDS.filter((id) => p.heroes[id].unlocked).map((id) => {
+          const now = p.items.find((i) => i.id === p.heroes[id].gear[item.slot]);
+          return h('button.fpick', { type: 'button', onclick: () => {
+            p.heroes[id].gear[item.slot] = item.id; app.save(); sfx('ui_equip'); m.close(); app.go('armory', 'items');
+            toast(now ? `${UNITS[id].name} swapped ${now.name} for it` : `${UNITS[id].name} equipped it`);
+          } }, h('div.fwrap', face(id, '.sm'), h('small', now ? `has ${itemPower(now)}` : 'empty')));
+        }))],
     h('div.row',
       btn('btn.ghost', ['Sell ', coin(), String(sellValue(item))], async () => {
-        if (!(await confirmBox('Sell this item?', `${item.name} for ${sellValue(item)} gold. This cannot be undone.`, 'Sell'))) return;
-        for (const o of HERO_IDS) if (p.heroes[o].gear[item.slot] === item.id) p.heroes[o].gear[item.slot] = null;
+        if (!(await confirmBox('Sell this item?', `${item.name} for ${sellValue(item)} gold.${wornBy ? ` ${UNITS[wornBy].name} is wearing it.` : ''} This cannot be undone.`, 'Sell'))) return;
+        strip();
         p.items = p.items.filter((i) => i.id !== item.id); p.gold += sellValue(item); app.save(); sfx('ui_buy'); m.close(); app.go('armory', 'items');
       }),
       cost === Infinity ? h('small.dim', 'Fully upgraded') : btn(`btn${p.gold >= cost ? '.primary' : '.off'}`, ['Upgrade ', coin(), String(cost)], () => {
@@ -296,29 +319,8 @@ export function chestReveal(app, kind, then) {
   }, 900);
 }
 
-// ---------------------------------------------------------------------------------------------
-// results
-// ---------------------------------------------------------------------------------------------
-export function results(app, r, state, me) {
-  const p = app.profile;
-  const title = r.draw ? 'Draw' : r.won ? 'Victory' : 'Defeat';
-  const why = { keep: r.won ? 'The enemy stronghold has fallen' : 'Your stronghold has fallen', wipe: r.won ? 'The enemy squad is defeated' : 'Your squad is defeated', rounds: 'Out of rounds: decided on points', surrender: r.won ? 'Your opponent surrendered' : 'You surrendered' }[state.reason] || '';
-  const chests = r.chests.length;
-  const el = h(`div.results.${r.draw ? 'draw' : r.won ? 'won' : 'lost'}`,
-    h('h1', title), h('p.why', why),
-    r.stars ? h('div.stars', [1, 2, 3].map((n) => h(`span${n <= r.stars ? '.on' : ''}`, '★'))) : null,
-    r.unlocked ? h('div.unlock', face(r.unlocked), h('div', h('b', `${UNITS[r.unlocked].name} joins you!`), h('small', UNITS[r.unlocked].title))) : null,
-    h('div.gains', h('span', coin(), ` +${r.gold}`), r.gems ? h('span', gem(), ` +${r.gems}`) : null, chests ? h('span', '🎁', ` ×${chests}`) : null),
-    h('div.xplist', r.heroes.map((x) => { const hr = p.heroes[x.id]; const need = xpToNext(hr.level); return h('div.xprow', face(x.id, '.sm'), h('div', h('b', UNITS[x.id].name, ' ', h('small', x.gained ? `Level up! ${x.from} → ${x.to}` : `Lv ${hr.level}`)), h('div.bar', h('u', { style: { width: `${hr.level >= MAX_LEVEL ? 100 : Math.min(100, (hr.xp / need) * 100)}%` } }))), h('em', `+${x.xp} xp`)); })),
-    h('div.row',
-      chests ? btn('btn', 'Open chests', () => app.afterResults(['armory', 'chests'])) : null,
-      btn('btn.primary', 'Continue', () => app.afterResults())));
-  clear(root()).append(el);
-  root().hidden = false;
-  if (r.heroes.some((x) => x.gained)) setTimeout(() => sfx('level_up'), 1200);
-  if (r.stars) [1, 2, 3].slice(0, r.stars).forEach((n) => setTimeout(() => sfx('star'), 500 + n * 260));
-  void me;
-}
+// The results screen has its own module: js/ui/results.js.
+export { results } from './results.js';
 
 // ---------------------------------------------------------------------------------------------
 // settings and help
@@ -358,10 +360,11 @@ export function settings(app, inBattle = false) {
 export function help(app, inBattle = false) {
   const body = [
     h('h4', 'The basics'), h('p', 'Tap one of your units, then tap a lit tile to move or an enemy to attack. Tap the same spot again (or Confirm) to do it. Each unit can move once and act once per turn; acting ends its turn. Press End Turn when you are done.'),
-    h('h4', 'Fighting'), h('p', 'A unit that survives a basic attack strikes back if the attacker is in its reach, so archers are safest at range. Forest gives 25% cover, high ground adds 15% damage and a tile of range for shooters. Skills never get countered.'),
+    h('h4', 'Fighting'), h('p', 'An attack is never answered on the spot: the enemy hits back on its own turn, so strike first and strike together. Forest gives 25% cover, high ground adds 15% damage and a tile of range for shooters. The numbers shown before you confirm are what the attack will do.'),
     h('h4', 'Heroes'), h('p', 'Heroes have two skills with cooldowns and a passive. They earn experience in every battle, gain a skill point each level, and wear a weapon, armour and a trinket from chests.'),
-    h('h4', 'Skirmish'), h('p', 'Four heroes a side. Defeat the whole enemy squad. Chests on the middle line heal and empower whoever grabs them, and give a chest after the battle.'),
-    h('h4', 'Conquest'), h('p', 'Capture villages (move on, then Capture) for 7 gold a turn. Tap your stronghold or a village to train troops. Fallen heroes return after 4 turns. Destroy the enemy stronghold to win; a stronghold with enemies at its walls cannot train. After the last round the side holding more wins.'),
+    manyModes ? [h('h4', 'Skirmish'), h('p', 'Four heroes a side. Defeat the whole enemy squad. Chests on the middle line heal and empower whoever grabs them, and give a chest after the battle.')] : null,
+    h('h4', 'Conquest'), h('p', 'Capture villages (move on, then Capture) for 7 gold a turn. Tap your stronghold or a village to train troops. Fallen heroes return after 4 turns. Destroy the enemy stronghold to win; a stronghold with enemies at its walls cannot train. The side that moves second starts with 10 extra gold. If the rounds run out, the side with more points wins: the health left in your stronghold plus a tenth of all the gold you earned.'),
+    h('h4', 'Monsters'), h('p', 'The skeletons and the golem guard chests. At the end of every round each one strikes the nearest unit within 3 tiles, harder when it stands next to it.'),
     h('h4', 'Playing a friend'), h('p', 'Open "Friend" on the hosted game, create a room and send the link. Your heroes fight with their real levels and gear.'),
   ];
   if (inBattle) { const m = modal([h('h3', 'How to play'), h('div.help', body), btn('btn.wide', 'Got it', () => m.close())]); return; }
@@ -406,8 +409,9 @@ export function friend(app) {
     st.error ? h('p.err', st.error) : null,
     peer ? [
       h('div.versus', h('div', h('b', me.name), h('small', room.host ? 'Blue · host' : 'Red')), h('em', 'VS'), h('div', h('b', peer.name), h('small', room.host ? 'Red' : 'Blue · host'))),
-      h('div.lbl', 'Mode'),
-      h('div.modes', ['skirmish', 'conquest'].map((mode) => h(`button.modecard${st.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { if (!room.host) { toast('The host chooses the mode'); return; } sfx('ui_tap'); app.setRoomMode(mode); } }, h('b', mode === 'conquest' ? 'Conquest' : 'Skirmish'), h('small', mode === 'conquest' ? '15-25 min' : 'about 10 min')))),
+      manyModes ? [h('div.lbl', 'Mode'),
+        h('div.modes', MODES.map((mode) => h(`button.modecard${st.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { if (!room.host) { toast('The host chooses the mode'); return; } sfx('ui_tap'); app.setRoomMode(mode); } }, h('b', modeName(mode)), h('small', mode === 'conquest' ? '15-25 min' : 'about 10 min'))))]
+        : h('p.dim', 'Conquest: capture villages, train troops, destroy the stronghold. About 15 to 25 minutes.'),
       h('div.lbl', 'Your squad'),
       h('div.faces', me.squad[st.mode].map((t) => h('div.fwrap', face(t, '.sm'), h('small', `Lv ${me.heroes[t].level}`))), btn('btn.small.ghost', 'Change', () => squadPicker(app, st.mode, () => { app.sendLoadout(); app.go('friend'); }))),
       st.mode === 'conquest' ? bannerRow(app) : null,

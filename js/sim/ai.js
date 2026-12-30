@@ -40,7 +40,7 @@ function threatMap(state, me) {
     const seen = new Set();
     for (const n of reach.values()) {
       if (!n.stop) continue;
-      for (const [q, r] of disk(n.q, n.r, e.owner === -1 ? 1 : range)) {
+      for (const [q, r] of disk(n.q, n.r, e.owner === -1 ? RULES.monsterReach : range)) {
         const k = key(q, r);
         if (seen.has(k)) continue;
         seen.add(k);
@@ -86,8 +86,8 @@ function skillValue(state, u, idx, pq, pr, tq, tr, ctx) {
     case 'piercing_shot': case 'cleave': for (const x of foes) value += dmgValue(x, est(x, v.mult), f); break;
     case 'fireball': for (const x of foes) value += dmgValue(x, est(x, x.q === tq && x.r === tr ? v.mult : v.mult * v.splash), f); break;
     case 'powder_keg':
-      for (const x of foes) value += dmgValue(x, est(x, v.mult), f);
-      for (const b of state.buildings) if (b.kind === 'keep' && b.owner !== u.owner && b.hp > 0 && area.some(([aq, ar]) => b.q === aq && b.r === ar)) value += keepValue(b, damageVsBuilding(state, u, b, { mult: v.mult }));
+      for (const x of foes) value += dmgValue(x, est(x, x.q === tq && x.r === tr ? v.mult : v.mult * v.splash), f);
+      for (const b of state.buildings) if (b.kind === 'keep' && b.owner !== u.owner && b.hp > 0 && area.some(([aq, ar]) => b.q === aq && b.r === ar)) value += keepValue(b, damageVsBuilding(state, u, b, { mult: b.q === tq && b.r === tr ? v.mult : v.mult * v.splash }));
       break;
     case 'frost_ring': for (const x of foes) value += dmgValue(x, est(x, v.mult), f) + (UNITS[x.type].kind === 'melee' && x.owner !== -1 ? worth(x) * 0.15 : 0); break;
     case 'mend': {

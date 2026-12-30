@@ -2,11 +2,23 @@
 //   node tools/tests/fuzz.mjs [games]
 import { createGame, apply, legalCommands, hashState, cloneState, unitAt, tileAt, walkable } from '../../js/sim/game.js';
 import { makeRng } from '../../js/sim/rng.js';
-import { HERO_IDS } from '../../js/sim/data.js';
+import { HERO_IDS, RULES } from '../../js/sim/data.js';
 
 const games = Number(process.argv[2]) || 200;
 let commands = 0, ended = 0, maxLen = 0;
 const reasons = {};
+// every rule number must really be a number (a slip in js/sim/data.js would otherwise only show up
+// as odd play much later)
+(function checkRules(o, where) {
+  for (const [k, v] of Object.entries(o)) {
+    if (v && typeof v === 'object') checkRules(v, `${where}.${k}`);
+    else if (typeof v !== 'boolean' && !Number.isFinite(v)) throw new Error(`${where}.${k} is not a number: ${v}`);
+  }
+}(RULES, 'RULES'));
+for (const k of ['startGold', 'secondGold', 'keepIncome', 'villageIncome', 'captureGold', 'bounty', 'heroBounty', 'keepHp', 'keepDef', 'keepAtk', 'keepRange', 'heroRespawn', 'unitCap', 'maxRounds', 'villageHeal', 'chestGold']) {
+  if (!Number.isFinite(RULES.conquest[k])) throw new Error(`RULES.conquest.${k} is missing`);
+}
+
 for (let g = 0; g < games; g++) {
   const rng = makeRng(1000 + g);
   const mode = g % 2 ? 'conquest' : 'skirmish';
@@ -42,7 +54,11 @@ for (let g = 0; g < games; g++) {
       if (!walkable(state, tileAt(state, u.q, u.r))) throw new Error(`game ${g}: ${u.type} stands on a blocked tile after ${JSON.stringify(cmd)}`);
       for (const s of u.st) if (!(s.turns > 0)) throw new Error('status with no turns left');
     }
-    for (const pl of state.players) if (pl.gold < 0) throw new Error('negative gold');
+    for (const pl of state.players) {
+      if (!Number.isFinite(pl.gold) || pl.gold < 0) throw new Error(`game ${g}: bad gold ${pl.gold} after ${JSON.stringify(cmd)}`);
+      for (const [k, v] of Object.entries(pl.stats)) if (typeof v === 'number' && !Number.isFinite(v)) throw new Error(`game ${g}: bad number in stats.${k} after ${JSON.stringify(cmd)}`);
+    }
+    for (const b of state.buildings) if (!Number.isFinite(b.hp ?? 0)) throw new Error(`game ${g}: bad building health after ${JSON.stringify(cmd)}`);
     if (JSON.stringify(cloneState(state)) !== JSON.stringify(state)) throw new Error('state is not plain JSON');
     n++; commands++;
     void before;

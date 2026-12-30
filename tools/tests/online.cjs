@@ -1,7 +1,9 @@
 // Two browsers play an online match against each other through a PeerJS server on this machine.
-//   node tools/tests/online.cjs [skirmish|conquest] [shots-dir]
+//   node tools/tests/online.cjs [skirmish|conquest] [shots-dir] [--max=N] [--cloud]
 // Both sides are driven by the bot through the real match controller, one drops the link half
-// way and comes back, and at the end both must hold the same position.
+// way and comes back, and at the end both must hold the same position. With --max=N the match is
+// stopped after N commands and the two positions are compared there (a whole Conquest match takes
+// over 25 minutes in a headless browser, which draws the 3D boards in software).
 const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const path = require('node:path');
@@ -10,6 +12,7 @@ const { open, ARGS } = require('../play.cjs');
 // With --cloud the two browsers meet through the public PeerJS server instead (needs internet;
 // in a cloud session the browser is sent through the session's proxy).
 const cloud = process.argv.includes('--cloud');
+const max = Number((process.argv.find((a) => a.startsWith('--max=')) || '').slice(6)) || 0;
 const plain = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const mode = plain[0] || 'skirmish', shots = plain[1] || null;
 const PORT = 9123;
@@ -52,8 +55,9 @@ const PORT = 9123;
       m.advance();
       return cmd.t;
     });
-    let dropped = false, n = 0;
+    let dropped = false, n = 0, stopped = false;
     for (let i = 0; i < 2500; i++) {
+      if (max && n >= max) { stopped = true; break; }
       // if a page stops answering, ask its debugger where it is stuck
       const guarded = async (P, name) => {
         const res = await Promise.race([step(P), new Promise((r) => setTimeout(() => r('FROZEN'), 120000))]);
@@ -79,11 +83,20 @@ const PORT = 9123;
         if (shots) { await A.page.waitForTimeout(600); await A.shot(path.join(shots, 'on-host-mid.png')); await B.shot(path.join(shots, 'on-guest-mid.png')); }
       }
     }
+    if (stopped) {
+      // let both sides finish playing what they have received, until they stand on the same command
+      for (let i = 0; i < 300; i++) {
+        const at = await Promise.all([A, B].map((P) => P.page.evaluate(() => { const m = window.hexmarch.match; return [m.state.cmds, m.busy || m.remoteQueue.length > 0]; })));
+        if (at[0][0] === at[1][0] && !at[0][1] && !at[1][1]) break;
+        await A.page.waitForTimeout(400);
+      }
+      console.log('stopped after', n, 'commands');
+    }
     const end = await Promise.all([A, B].map((P) => P.page.evaluate(async () => { const { hashState } = await import('./js/sim/game.js'); const a = window.hexmarch; const m = a.match; return { hash: m ? hashState(m.state) : null, winner: m?.state.winner, round: m?.state.round, cmds: m?.state.cmds, status: a.room?.state.status, result: a.lastResult ? { won: a.lastResult.won, gold: a.lastResult.gold } : null }; })));
     console.log(JSON.stringify(end));
     await A.page.waitForTimeout(2500);
     if (shots) { await A.shot(path.join(shots, 'on-host-end.png')); await B.shot(path.join(shots, 'on-guest-end.png')); }
-    const ok = end[0].hash === end[1].hash && end[0].winner !== null && end[0].winner === end[1].winner;
+    const ok = end[0].hash === end[1].hash && end[0].cmds === end[1].cmds && (stopped || (end[0].winner !== null && end[0].winner === end[1].winner));
     console.log(ok ? 'ONLINE TEST PASSED' : 'ONLINE TEST FAILED', 'errors', A.errors.length, B.errors.length, [...A.errors, ...B.errors].slice(0, 6));
     process.exitCode = ok ? 0 : 1;
   } finally { await browser.close(); server.kill(); }

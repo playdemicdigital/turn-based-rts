@@ -249,6 +249,7 @@ export class BattleView {
     this.layers = {
       reach: make(fill, 0xc9ecff, 0.2, 3), reachEdge: make(edge, 0xffffff, 0.5, 4),
       threat: make(fill, 0xff8a66, 0.16, 3),
+      danger: make(fill, 0xff4a2a, 0.3, 3),                 // the ground a monster strikes at the end of a round
       attack: make(fill, 0xff3b2f, 0.34, 5), attackEdge: make(edge, 0xff7a6b, 0.95, 6),
       strikeEdge: make(edge, 0xff8a70, 0.75, 6),
       skill: make(fill, 0xb07bff, 0.26, 5), skillEdge: make(edge, 0xdcc2ff, 0.85, 6),
@@ -261,7 +262,7 @@ export class BattleView {
     fill.dispose(); edge.dispose(); dot.dispose();
   }
 
-  /** Show tiles in a highlight layer: name is reach | threat | attack | skill | ally | area | select | path | cursor. */
+  /** Show tiles in a highlight layer: name is reach | threat | danger | attack | skill | ally | area | select | path | cursor. */
   highlight(name, tiles = []) {
     if (!this.layers) return;
     const m = new THREE.Matrix4();
@@ -527,13 +528,18 @@ export class BattleView {
   /** Fly something from a to b. kind: arrow | orb | fire | bomb | shot. Resolves on arrival. */
   projectile(a, b, kind = 'arrow') {
     const d = a.distanceTo(b);
-    const dur = kind === 'shot' ? 0.08 : 0.12 + d * (kind === 'bomb' ? 0.075 : 0.04);
-    const arc = kind === 'bomb' ? 1.6 + d * 0.12 : kind === 'arrow' ? 0.3 + d * 0.06 : 0.15;
+    const lobbed = kind === 'bomb' || kind === 'rock' || kind === 'bone';
+    const dur = kind === 'shot' ? 0.08 : 0.12 + d * (lobbed ? 0.075 : 0.04);
+    const arc = kind === 'bomb' ? 1.6 + d * 0.12 : lobbed ? 0.9 + d * 0.1 : kind === 'arrow' ? 0.3 + d * 0.06 : 0.15;
     let obj;
     if (kind === 'arrow') {
       obj = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.7, 5).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xf2e6c8 }));
     } else if (kind === 'bomb') {
       obj = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), new THREE.MeshLambertMaterial({ color: 0x24242a }));
+    } else if (kind === 'rock') {
+      obj = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2, 0), new THREE.MeshLambertMaterial({ color: 0x8a8f99, flatShading: true }));
+    } else if (kind === 'bone') {
+      obj = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 6), new THREE.MeshLambertMaterial({ color: 0xe9e2cf }));
     } else {
       const color = kind === 'fire' ? 0xff8a2a : kind === 'shot' ? 0xfff2b0 : 0x8fd0ff;
       obj = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures().glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -545,6 +551,7 @@ export class BattleView {
       obj.position.lerpVectors(a, b, k);
       obj.position.y += Math.sin(k * Math.PI) * arc;
       if (obj.isMesh && kind === 'arrow') obj.lookAt(obj.position.clone().add(obj.position.clone().sub(prev).normalize()));
+      if (kind === 'rock' || kind === 'bone') { obj.rotation.x = k * 9; obj.rotation.z = k * 6; }        // tumbling through the air
       if (kind === 'fire' && Math.random() < 0.6) this.burst(obj.position, { color: 0xff6a1a, count: 1, size: 0.3, speed: 0.3, life: 0.25, up: 0.2 });
       prev.copy(obj.position);
     }).then(() => { this.fx.remove(obj); obj.material.dispose(); obj.geometry?.dispose?.(); });
@@ -773,11 +780,17 @@ export class BattleView {
     a.faceTo(to);
     const far = a.root.position.distanceTo(to) > 2.3;
     const kind = a.def.kind;
-    const ranged = kind !== 'melee' && (far || kind === 'magic');
+    // a monster that cannot reach its victim throws something at it: a rock or a bone
+    const thrown = far && kind === 'melee' && a.def.monster ? (a.type === 'golem' ? 'rock' : 'bone') : null;
+    const ranged = !!thrown || (kind !== 'melee' && (far || kind === 'magic'));
     const { impact, total } = a.attack(kind === 'ranged');
     if (!ranged) this.sfx(a.def.sfx);
     await this.pause(quick ? impact * 0.7 : impact);
-    if (ranged) {
+    if (thrown) {
+      this.sfx('move');
+      await this.projectile(this._head(a), to, thrown);
+      this.sfx(thrown === 'rock' ? 'build_hit' : 'hit');
+    } else if (ranged) {
       const from = this._chest(a);
       this.sfx(a.def.sfx);
       await this.projectile(from, to, a.type === 'engineer' ? 'shot' : kind === 'magic' ? 'orb' : 'arrow');

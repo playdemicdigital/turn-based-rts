@@ -2,7 +2,7 @@
 // buttons, the confirm bar, the recruit sheet and the pause menu. It only draws and reports
 // taps; js/match.js decides what they mean.
 import { UNITS, SKILLS, PASSIVES, STATUS, RULES, skillText, atRank } from '../sim/data.js';
-import { canAct, canCapture, recruitOptions, keepOf, unitById, troopStats, unitsOf } from '../sim/game.js';
+import { canAct, canCapture, recruitOptions, keepOf, unitById, troopStats, unitsOf, scoreOf } from '../sim/game.js';
 import { h, btn, clear, put, $, modal, confirmBox, toast } from './dom.js';
 import { art, thumb } from './art.js';
 import { TEAM_CSS } from '../render/world.js';
@@ -53,9 +53,9 @@ export class Hud {
     el.turn.replaceChildren(h('i', { style: { background: TEAM_CSS[st.current] } }), mine ? 'Your turn' : `${st.players[st.current].name}`, h('span', ` · Round ${st.round}/${st.maxRounds}`));
     el.gold.hidden = st.mode !== 'conquest';
     if (st.mode === 'conquest') el.gold.replaceChildren(h('img.coin', { src: art('coin'), alt: 'gold' }), ` ${st.players[me].gold}`);
-    // conquest: both strongholds at a glance
+    // conquest: both strongholds at a glance, with the points that decide a match that runs out of rounds
     if (st.mode === 'conquest') {
-      const row = (p) => { const k = keepOf(st, p); const v = st.buildings.filter((b) => b.kind === 'village' && b.owner === p).length; return h(`div.srow.t${p}`, h('span', p === me ? 'You' : st.players[p].name), h('b', h('u', { style: { width: `${k ? Math.max(0, (k.hp / k.maxHp) * 100) : 0}%` } })), h('em', `🏠${v}`)); };
+      const row = (p) => { const k = keepOf(st, p); const v = st.buildings.filter((b) => b.kind === 'village' && b.owner === p).length; return h(`div.srow.t${p}`, h('span', p === me ? 'You' : st.players[p].name), h('b', h('u', { style: { width: `${k ? Math.max(0, (k.hp / k.maxHp) * 100) : 0}%` } })), h('em', `🏠${v} · ${scoreOf(st, p)} pts`)); };
       el.score.replaceChildren(row(me), row(me === 0 ? 1 : 0));
       el.score.hidden = false;
     } else {
@@ -133,9 +133,10 @@ export class Hud {
       def.skills.forEach((id, idx) => rows.push(h('div.srowi', h('i', { style: { backgroundImage: `url(${art(`skill-${id}`)})` } }), h('div', h('b', `${SKILLS[id].name} `, h('small', `rank ${u.ranks[idx]} · ${atRank(SKILLS[id], u.ranks[idx]).cd}-turn cooldown`)), h('p', skillText(SKILLS[id], u.ranks[idx]))))));
       rows.push(h('div.srowi', h('i', { style: { backgroundImage: `url(${art(`passive-${def.passive}`)})` } }), h('div', h('b', `${PASSIVES[def.passive].name} `, h('small', `passive · rank ${u.ranks[2]}`)), h('p', skillText(PASSIVES[def.passive], u.ranks[2])))));
     } else if (def.note) rows.push(h('p.dim', def.note));
+    if (def.monster) rows.push(h('p.dim', `Guards its ground and never moves. At the end of every round it strikes the nearest unit within ${RULES.monsterReach} tiles, harder when that unit stands next to it.`));
     if (def.vsRanged) rows.push(h('p.dim', '+30% damage to archers and casters.'));
     if (def.siege) rows.push(h('p.dim', '+50% damage to strongholds.'));
-    if (def.regen) rows.push(h('p.dim', 'Heals 10% of its health every turn.'));
+    if (def.regen) rows.push(h('p.dim', `Heals ${Math.round(def.regen * 100)}% of its health every turn.`));
     for (const s of u.st) rows.push(h('p', `${STATUS[s.id].icon} ${STATUS[s.id].name} (${s.turns}): ${STATUS[s.id].desc}`));
     const m = modal([
       h('div.sheethead', h('div.face.big', { style: { backgroundImage: `url(${thumb(u.type)})` } }), h('div', h('h3', def.hero ? `${def.name}, ${def.title}` : def.name), h('p.dim', `Level ${u.lvl} · ${def.role || (def.kind === 'melee' ? 'Melee' : 'Ranged')} · ⚔ ${u.atk} 🛡 ${u.def} ❤ ${u.hp}/${u.maxHp} 👟 ${u.mov}${u.rmax > 1 ? ` 🏹 ${u.rmax}` : ''}`))),

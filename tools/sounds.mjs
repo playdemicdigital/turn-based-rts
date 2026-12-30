@@ -46,6 +46,10 @@ const SFX = {
   loot_epic: ['Grand shimmering choir swell with bells and sparkles, legendary item revealed, majestic game reward sound', 2.0, 1, { gain: -3 }],
   level_up: ['Triumphant rising fanfare sting with brass and a bright sparkle, hero level up, fantasy game sound', 1.8, 1, { gain: -3 }],
   star: ['Bright star award ding with a small sparkle, game reward sound, short', 0.7, 1, { gain: -5 }],
+  // ---- the results screen
+  reward_slam: ['Big cinematic impact hit with a bright metallic shing, game title reveal, short and punchy', 1.0, 1, { gain: -3 }],
+  count: ['Stream of small gold coins pouring quickly onto a pile of coins, fast bright metallic clinking, game reward counter', 1.3, 1, { gain: -6 }],
+  xp_fill: ['Soft sparkling magical shimmer rising steadily in pitch, an energy bar filling up, game progress sound', 1.3, 1, { gain: -7 }],
   // ---- match flow
   match_start: ['Deep medieval war horn call, one long powerful blast, battle begins', 2.2, 1, { gain: -3 }],
   turn_start: ['Short bright two-note rising chime with a soft drum tap, your turn notification, fantasy game sound', 0.9, 1, { gain: -6 }],

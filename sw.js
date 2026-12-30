@@ -1,5 +1,5 @@
 // Offline cache for the installed app. Written by tools/build-sw.mjs: do not edit by hand.
-const VERSION = 'hexmarch-0.1.3';
+const VERSION = 'hexmarch-0.2.0';
 const SHELL = [
  "./",
  "assets/art/banner-horde.jpg",
@@ -103,6 +103,7 @@ const SHELL = [
  "assets/audio/capture.mp3",
  "assets/audio/chest_open.mp3",
  "assets/audio/coins.mp3",
+ "assets/audio/count.mp3",
  "assets/audio/death_human.mp3",
  "assets/audio/death_human_2.mp3",
  "assets/audio/death_monster.mp3",
@@ -131,6 +132,7 @@ const SHELL = [
  "assets/audio/move_mount.mp3",
  "assets/audio/poison.mp3",
  "assets/audio/recruit.mp3",
+ "assets/audio/reward_slam.mp3",
  "assets/audio/select.mp3",
  "assets/audio/star.mp3",
  "assets/audio/stun.mp3",
@@ -146,6 +148,7 @@ const SHELL = [
  "assets/audio/ui_upgrade.mp3",
  "assets/audio/victory.mp3",
  "assets/audio/war_cry.mp3",
+ "assets/audio/xp_fill.mp3",
  "assets/models/manifest.json",
  "css/game.css",
  "icons/apple-touch-icon.png",
@@ -174,6 +177,7 @@ const SHELL = [
  "js/ui/art.js",
  "js/ui/dom.js",
  "js/ui/hud.js",
+ "js/ui/results.js",
  "js/ui/screens.js",
  "manifest.webmanifest"
 ];
