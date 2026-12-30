@@ -7,15 +7,19 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { open, ARGS } = require('../play.cjs');
 
-const mode = process.argv[2] || 'skirmish', shots = process.argv[3] || null;
+// With --cloud the two browsers meet through the public PeerJS server instead (needs internet;
+// in a cloud session the browser is sent through the session's proxy).
+const cloud = process.argv.includes('--cloud');
+const plain = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const mode = plain[0] || 'skirmish', shots = plain[1] || null;
 const PORT = 9123;
 (async () => {
   // a PeerJS server on this machine (IPv4 only: some sandboxes have no IPv6)
   const server = spawn(process.execPath, ['-e', `require(${JSON.stringify(path.join(__dirname, '../../node_modules/peer'))}).PeerServer({ port: ${PORT}, path: '/', host: '127.0.0.1' })`], { stdio: 'inherit' });
   await new Promise((r) => setTimeout(r, 1500));
   // the test page (a made-up host) must be allowed to reach the server on this machine
-  const browser = await chromium.launch({ args: [...ARGS, '--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests', '--allow-loopback-in-peer-connection'] });
-  const q = `?peer=127.0.0.1:${PORT}`;
+  const browser = await chromium.launch({ args: [...ARGS, '--disable-features=WebRtcHideLocalIpsWithMdns,LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests', '--allow-loopback-in-peer-connection'], proxy: cloud && process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'hexmarch.test' } : undefined });
+  const q = cloud ? '?' : `?peer=127.0.0.1:${PORT}`;
   try {
     const A = await open({ browser, query: q, quiet: true });
     await A.page.evaluate(() => { const a = window.hexmarch; a.profile.name = 'Host'; a.profile.seen.help = true; a.hostRoom(); });
@@ -23,7 +27,7 @@ const PORT = 9123;
     const code = await A.page.evaluate(() => window.hexmarch.room.code);
     console.log('room', code, await A.page.evaluate(() => window.hexmarch.roomLink()));
     if (shots) await A.shot(path.join(shots, 'on-host-wait.png'));
-    const B = await open({ browser, query: `${q}&room=${code}`, quiet: true, save: JSON.stringify({ name: 'Guest', seen: { help: true } }) });
+    const B = await open({ browser, query: `${q}${cloud ? '' : '&'}room=${code}`, quiet: true, save: JSON.stringify({ name: 'Guest', seen: { help: true } }) });
     await A.page.waitForFunction(() => window.hexmarch.room.state.peer, null, { timeout: 45000 });
     await B.page.waitForFunction(() => window.hexmarch.room && window.hexmarch.room.state.peer, null, { timeout: 45000 });
     console.log('connected:', await A.page.evaluate(() => window.hexmarch.room.state.peer.name), '<->', await B.page.evaluate(() => window.hexmarch.room.state.peer.name));

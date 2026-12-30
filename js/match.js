@@ -202,9 +202,19 @@ export class Match {
     this.hud.showUnit(u);
   }
 
+  /** Mark what the unit can hit from where it stands (filled) and after a move (outline only). */
   showAttackable(u) {
-    const t = attackTargets(this.state, u);
-    this.view.highlight('attack', [...t.units, ...t.buildings]);
+    const st = this.state, t = attackTargets(st, u);
+    const now = [...t.units, ...t.buildings];
+    this.view.highlight('attack', now);
+    const later = [];
+    if (!u.moved && this.reach) {
+      const done = new Set(now.map((x) => key(x.q, x.r)));
+      const spots = [...this.reach.values()].filter((n) => n.stop && n.cost > 0);
+      const foes = [...st.units.filter((x) => x.owner !== u.owner), ...st.buildings.filter((b) => b.kind === 'keep' && b.owner !== u.owner && b.owner >= 0 && b.hp > 0)];
+      for (const d of foes) if (!done.has(key(d.q, d.r)) && spots.some((n) => inAttackRange(st, u, d, n.q, n.r))) later.push(d);
+    }
+    this.view.highlight('strike', later);
   }
 
   /** Step through my units that can still do something. */
@@ -243,6 +253,7 @@ export class Match {
       if (unit && unit.owner !== this.me) {
         const plan = this.attackPlan(cur, unit);
         if (plan) { this.propose(plan); return; }
+        toast(cur.moved ? 'Out of range from here' : 'Out of reach this turn');
         this.select(unit.id); return;
       }
       if (b && b.kind === 'keep' && b.owner !== this.me && b.hp > 0) {

@@ -134,14 +134,16 @@ const app = {
     music(null);
     screens.results(this, result, m.state, m.me);
   },
-  afterResults() {
+  /** Put the finished match away and go on: to `dest` if given, else wherever the match came from. */
+  afterResults(dest) {
     const info = this.match?.info;
     const online = info?.kind === 'pvp' && this.room && this.room.net && !this.room.net.closed;
     if (this.match) { this.match.dispose(online); this.match = null; }
     if (this.room && !online) this.leaveRoom();
     this.view?.clearBoard();
     document.body.classList.remove('in-battle');
-    if (online) { this.wireRoom(); this.go('friend'); } else if (info?.kind === 'stage') this.go('campaign'); else this.go('home');
+    if (online) this.wireRoom();
+    if (dest) this.go(...dest); else if (online) this.go('friend'); else if (info?.kind === 'stage') this.go('campaign'); else this.go('home');
   },
 
   // ---- playing a friend ----

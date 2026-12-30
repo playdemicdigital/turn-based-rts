@@ -311,7 +311,7 @@ export function results(app, r, state, me) {
     h('div.gains', h('span', coin(), ` +${r.gold}`), r.gems ? h('span', gem(), ` +${r.gems}`) : null, chests ? h('span', '🎁', ` ×${chests}`) : null),
     h('div.xplist', r.heroes.map((x) => { const hr = p.heroes[x.id]; const need = xpToNext(hr.level); return h('div.xprow', face(x.id, '.sm'), h('div', h('b', UNITS[x.id].name, ' ', h('small', x.gained ? `Level up! ${x.from} → ${x.to}` : `Lv ${hr.level}`)), h('div.bar', h('u', { style: { width: `${hr.level >= MAX_LEVEL ? 100 : Math.min(100, (hr.xp / need) * 100)}%` } }))), h('em', `+${x.xp} xp`)); })),
     h('div.row',
-      chests ? btn('btn', 'Open chests', () => app.go('armory', 'chests')) : null,
+      chests ? btn('btn', 'Open chests', () => app.afterResults(['armory', 'chests'])) : null,
       btn('btn.primary', 'Continue', () => app.afterResults())));
   clear(root()).append(el);
   root().hidden = false;

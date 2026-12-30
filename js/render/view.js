@@ -250,6 +250,7 @@ export class BattleView {
       reach: make(fill, 0xc9ecff, 0.2, 3), reachEdge: make(edge, 0xffffff, 0.5, 4),
       threat: make(fill, 0xff8a66, 0.16, 3),
       attack: make(fill, 0xff3b2f, 0.34, 5), attackEdge: make(edge, 0xff7a6b, 0.95, 6),
+      strikeEdge: make(edge, 0xff8a70, 0.75, 6),
       skill: make(fill, 0xb07bff, 0.26, 5), skillEdge: make(edge, 0xdcc2ff, 0.85, 6),
       ally: make(fill, 0x4ee08a, 0.28, 5), allyEdge: make(edge, 0xa6ffcb, 0.85, 6),
       area: make(fill, 0xffa53a, 0.5, 7),
