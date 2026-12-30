@@ -72,7 +72,8 @@ const app = {
       const shadows = this.profile.settings.shadows !== false;
       if (this.view && this.view.opt.shadows !== shadows) { this.view.dispose(); this.view = null; }
       if (!this.view) this.view = new BattleView($('view'), $('labels'), { shadows, sfx });
-      if (this.match) this.match.dispose();
+      // a rematch reuses the open room: keep its link when the old match is put away
+      if (this.match) this.match.dispose(!!cfg.net && this.match.net === cfg.net);
       this.hud = this.hud || new Hud($('hud'), { onHelp: () => screens.help(this, true), onSettings: () => screens.settings(this, true), onLeave: () => this.leaveMatch() });
       this.cfg = cfg;
       this.match = new Match({
@@ -162,7 +163,25 @@ const app = {
     const room = this.room;
     if (!room) return;
     const net = room.net, st = room.state;
-    for (const t of ['status', 'hello', 'mode', 'loadout', 'start', 'bye']) net.off(t);
+    for (const t of ['status', 'hello', 'mode', 'loadout', 'start', 'bye', 'ping']) net.off(t);
+    const standing = () => {
+      const m = this.match;
+      return m && !m.ended && m.net === net ? { cmds: m.state.cmds, hash: hashState(m.state), busy: m.busy || m.remoteQueue.length > 0 } : null;
+    };
+    net.pingInfo = () => ({ playing: standing() });
+    // Both sides at a standstill on different positions means a command was lost while the link
+    // was down. After three pings in a row that show the same standstill, the host's position is
+    // sent across. A side that is still playing back what it received is simply behind, not stuck.
+    let stuck = null, count = 0;
+    net.on('ping', (m) => {
+      const mine = standing(), theirs = m.playing;
+      if (!mine || !theirs || mine.busy || theirs.busy || document.hidden || (mine.cmds === theirs.cmds && mine.hash === theirs.hash)) { stuck = null; count = 0; return; }
+      const mark = `${mine.cmds}:${theirs.cmds}`;
+      if (stuck !== mark) { stuck = mark; count = 1; return; }
+      if (++count < 3) return;
+      stuck = null; count = 0;
+      if (room.host) net.send({ t: 'sync', state: this.match.state }); else net.send({ t: 'needSync' });
+    });
     net.on('status', (s) => { st.status = s; st.error = net.error; this.match?.hud?.setLink(this.match.net ? s : null); this.redrawRoom(); });
     net.on('hello', (m) => {
       st.peer = { name: String(m.name || 'Friend').slice(0, 16), loadout: m.loadout };
@@ -170,6 +189,8 @@ const app = {
       // meeting again in the middle of a match: the host's position counts
       const mine = this.match && !this.match.ended ? this.match : null;
       if (mine && mine.net === net && room.host && (!m.playing || m.playing.cmds !== mine.state.cmds || m.playing.hash !== hashState(mine.state))) net.send({ t: 'sync', state: mine.state });
+      // they came back without the match (their page was reloaded and the match not resumed)
+      if (mine && mine.net === net && !m.playing) mine.hud.setLink('lost');
       this.redrawRoom();
     });
     net.on('mode', (m) => { if (!room.host) { st.mode = m.mode === 'conquest' ? 'conquest' : 'skirmish'; this.redrawRoom(); } });

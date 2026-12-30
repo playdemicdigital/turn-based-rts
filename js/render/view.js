@@ -112,7 +112,8 @@ export class BattleView {
     this.resize();
     // on a tall screen the whole depth of the board fits: look at a point nearer the middle so
     // the player's own side sits in the lower part of the picture, above the buttons
-    start.lerp(c, this.width < this.height ? 0.78 : 0.5);
+    if (state.mode === 'conquest') start.lerp(c, 0.4);
+    else { start.lerp(c, 0.86); start.z += (flip ? -1 : 1) * (this.width < this.height ? 0.6 : 1.4); }
     this.cam.target.copy(start);
     this.cam.dist = this._homeDist();
     const box = this.world.box;
@@ -120,10 +121,17 @@ export class BattleView {
     this.resize();
   }
 
-  /** A comfortable starting distance: a tall phone screen needs to stand further back. */
+  /**
+   * A comfortable starting distance. A skirmish map is shown whole from front to back; a conquest
+   * map is too big for that on a phone, so it starts on the player's own side.
+   */
   _homeDist() {
     const tall = this.width < this.height;
-    return (this.state?.mode === 'conquest' ? 22 : 20) * (tall ? 1.3 : 0.9);
+    if (this.state?.mode === 'conquest' || !this.world) return tall ? 27 : 29;
+    const depth = this.world.box.max.z - this.world.box.min.z;
+    // ground depth in view per unit of distance for the two lens settings, and the share of the
+    // screen that the HUD leaves free
+    return Math.max(18, Math.min(40, depth / (tall ? 0.62 : 0.7) / (tall ? 1.05 : 0.77)));
   }
 
   clearBoard() {
@@ -138,7 +146,11 @@ export class BattleView {
     this.particles.length = 0;
     for (const f of this.floats) f.el.remove();
     this.floats.length = 0;
-    this.tweens.length = 0;
+    // whoever waits for an animation must not wait for ever: finish them all, and tell a
+    // playback in progress (see play) that its board is gone
+    this.generation = (this.generation || 0) + 1;
+    const waiting = this.tweens.splice(0);
+    for (const tw of waiting) tw.done();
     if (this.layers) { for (const l of Object.values(this.layers)) { this.scene.remove(l.mesh); l.mesh.geometry.dispose(); l.mesh.material.dispose(); l.mesh.dispose(); } this.layers = null; }
   }
 
@@ -376,7 +388,7 @@ export class BattleView {
     const p = this.world.place(q, r);
     const s = this._project(p, V());
     const tall = this.width < this.height;
-    const left = this.width * 0.1, right = this.width * (tall ? 0.9 : 0.62), top = this.height * (tall ? 0.2 : 0.22), bottom = this.height * (tall ? 0.72 : 0.8);
+    const left = this.width * 0.1, right = this.width * 0.9, top = this.height * (tall ? 0.2 : 0.24), bottom = this.height * (tall ? 0.72 : 0.74);
     let x = Math.max(left, Math.min(right, s.x)), y = Math.max(top, Math.min(bottom, s.y));
     if (centre) { x = (left + right) / 2; y = (top + bottom) / 2; }
     if (s.ok && Math.abs(x - s.x) < 1 && Math.abs(y - s.y) < 1) return;
@@ -546,8 +558,9 @@ export class BattleView {
   /** Animate a list of events from sim/game.js apply(). Resolves when the last one has played. */
   async play(events, state) {
     if (state) this.state = state;
+    const generation = this.generation;
     for (let i = 0; i < events.length; i++) {
-      if (!this.alive || !this.world) return;
+      if (!this.alive || !this.world || this.generation !== generation) return;
       try { await this._event(events[i], events, i); } catch (err) { console.warn('event playback', events[i]?.e, err); }
     }
   }

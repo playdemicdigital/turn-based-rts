@@ -17,7 +17,7 @@ export class Match {
   constructor(o) {
     Object.assign(this, o);
     this.sel = null; this.reach = null; this.aim = null; this.pending = null;
-    this.busy = true; this.ended = false;
+    this.busy = true; this.ended = false; this.epoch = 0;
     this.remoteQueue = [];
     this.view.opt.onTap = (hit) => this.onTap(hit);
     this.hud.attach(this);
@@ -54,6 +54,7 @@ export class Match {
       return false;
     }
     if (origin !== 'remote' && this.net) this.net.send({ t: 'cmd', n: this.state.cmds, cmd, hash: hashState(this.state) });
+    const epoch = this.epoch;
     this.busy = true;
     this.clearAim();
     this.view.clearHighlights();
@@ -62,6 +63,8 @@ export class Match {
     this.view.speed = origin === 'local' || this.settings.fast === false ? 1 : 1.6;
     await this.view.play(res.events, this.state);
     this.view.speed = 1;
+    // the position was replaced while this played (see adopt): the new one is already on screen
+    if (epoch !== this.epoch) return false;
     this.view.sync(this.state);
     this.busy = false;
     this.announce(res.events);
@@ -100,8 +103,10 @@ export class Match {
         await new Promise((r) => setTimeout(r, 120));
         if (this.ended) break;
         const cmd = nextCommand(this.state, this.botLevel[this.state.current] || 'normal') || { t: 'endTurn' };
+        const epoch = this.epoch;
         const ok = await this.exec(cmd, 'bot');
-        if (!ok) await this.exec({ t: 'endTurn' }, 'bot');
+        // a refused command must not stall the bot; but never end a turn that is not its own
+        if (!ok && !this.ended && epoch === this.epoch && this.control[this.state.current] === 'bot') await this.exec({ t: 'endTurn' }, 'bot');
       }
     } finally { this.botRunning = false; }
     if (!this.ended) this.advance();
@@ -130,6 +135,8 @@ export class Match {
   }
   adopt(state) {
     if (this.ended || !state) return;
+    this.epoch++;
+    this.remoteQueue.length = 0;
     this.state = state;
     this.deselect();
     this.view.load(state, this.me);

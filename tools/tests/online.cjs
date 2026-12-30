@@ -40,16 +40,33 @@ const PORT = 9123;
       const { nextCommand } = await import('./js/sim/ai.js');
       m.view.speed = 8;
       const cmd = nextCommand(m.state, 'normal');
-      const ok = await m.exec(cmd);
-      if (!ok) await m.exec({ t: 'endTurn' });
+      // a command that never finishes playing is a bug: report it instead of hanging the test
+      const late = new Promise((r) => setTimeout(() => r('HUNG'), 45000));
+      const ok = await Promise.race([m.exec(cmd), late]);
+      if (ok === 'HUNG') return `HUNG on ${JSON.stringify(cmd)} busy=${m.busy} tweens=${m.view.tweens.length} hidden=${document.hidden}`;
+      if (!ok && m.myTurn() && !m.busy) await Promise.race([m.exec({ t: 'endTurn' }), late]);
       m.advance();
       return cmd.t;
     });
     let dropped = false, n = 0;
     for (let i = 0; i < 2500; i++) {
-      const [a, b] = [await step(A), await step(B)];
+      // if a page stops answering, ask its debugger where it is stuck
+      const guarded = async (P, name) => {
+        const res = await Promise.race([step(P), new Promise((r) => setTimeout(() => r('FROZEN'), 120000))]);
+        if (res !== 'FROZEN') return res;
+        const cdp = await P.context.newCDPSession(P.page);
+        await cdp.send('Debugger.enable');
+        const paused = new Promise((r) => cdp.once('Debugger.paused', r));
+        await cdp.send('Debugger.pause');
+        const info = await Promise.race([paused, new Promise((r) => setTimeout(() => r(null), 8000))]);
+        console.log(name, 'FROZEN at', info ? info.callFrames.slice(0, 8).map((f) => `${f.functionName || '(anon)'} ${f.url.split('/').pop()}:${f.location.lineNumber + 1}`).join(' < ') : 'the debugger got no answer (the page is idle but the call never returned)');
+        return 'HUNG frozen';
+      };
+      const [a, b] = [await guarded(A, 'host'), await guarded(B, 'guest')];
+      if (String(a).startsWith('HUNG') || String(b).startsWith('HUNG')) { console.log('A:', a, '| B:', b); break; }
       if (a === 'done' && b === 'done') break;
       if (a === 'wait' && b === 'wait') await A.page.waitForTimeout(120); else n++;
+      if (i % 150 === 0) console.log('step', i, 'commands', n, JSON.stringify(await Promise.all([A, B].map((P) => P.page.evaluate(() => { const m = window.hexmarch.match; return m ? [m.state.round, m.state.current, m.state.cmds, m.busy ? 'busy' : 'idle', window.hexmarch.room?.state.status] : null; })))));
       if (!dropped && n > 25) {
         // the guest loses the link for a moment and both keep going
         dropped = true;

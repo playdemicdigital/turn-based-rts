@@ -64,7 +64,7 @@ export function newProfile(name = 'Commander') {
     upgrades: { infantry: 0, ranged: 0, cavalry: 0, heavy: 0, treasury: 0, masonry: 0 },
     stages: {}, squad: { skirmish: START_HEROES.slice(), conquest: ['knight', 'ranger'] }, banner: 'kingdom',
     stats: { wins: 0, losses: 0, pvpWins: 0, pvpLosses: 0, matches: 0 },
-    settings: { sfx: 0.8, music: 0.5, quickMove: false, shadows: true },
+    settings: { sfx: 0.8, music: 0.5, quickMove: false, fast: true, shadows: true },
     seen: {},
   };
 }

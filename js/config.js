@@ -1,6 +1,6 @@
 // Build label and the few fixed addresses the game needs.
 // Bump BUILD here and VERSION in sw.js together whenever any file changes.
-export const BUILD = '0.1.0';
+export const BUILD = '0.1.1';
 /** Online rooms only talk to players on the same protocol number. */
 export const PROTOCOL = 1;
 /** Where the game is hosted for everyone (GitHub Pages); invite links point here. */

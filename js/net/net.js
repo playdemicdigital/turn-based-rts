@@ -55,7 +55,7 @@ export class Net {
     const Peer = await loadPeerJs();
     if (this.closed) return;
     this.peer = host ? new Peer(PREFIX + code, this.options()) : new Peer(this.options());
-    this.peer.on('open', () => { if (host) this.setStatus('open'); else this.dial(); });
+    this.peer.on('open', () => { if (host) this.setStatus('open'); else { this.lastDial = Date.now(); this.dial(); } });
     this.peer.on('connection', (conn) => { if (this.host) this.adopt(conn); });
     this.peer.on('disconnected', () => { if (!this.closed) setTimeout(() => { try { this.peer?.reconnect(); } catch { /* next timer tries again */ } }, 1500); });
     this.peer.on('error', (err) => {
@@ -92,7 +92,7 @@ export class Net {
       if (this.conn !== conn || !m || typeof m !== 'object') return;
       this.lastHeard = Date.now();
       if (this.status === 'lost') this.setStatus('open');
-      if (m.t === 'ping') { this.raw({ t: 'pong' }); return; }
+      if (m.t === 'ping') { this.raw({ t: 'pong' }); this.emit('ping', m); return; }
       if (m.t === 'pong') return;
       if (m.t === 'hello' && m.v !== PROTOCOL) { this.setStatus('error', 'You and your friend have different versions of the game. Both of you: close and reopen it.'); return; }
       this.emit(m.t, m);
@@ -113,11 +113,13 @@ export class Net {
     if (this.closed) return;
     const open = this.conn && this.conn.open;
     if (open) {
-      this.raw({ t: 'ping' });
-      if (Date.now() - this.lastHeard > 11000) { this.setStatus('lost'); this.emit('link', false); if (!this.host) this.dial(); }
+      // every ping carries where this side's match stands, so the two can notice a lost message
+      this.raw({ t: 'ping', ...(this.pingInfo ? this.pingInfo() : {}) });
+      if (Date.now() - this.lastHeard > 11000) { this.setStatus('lost'); this.emit('link', false); if (!this.host) { this.lastDial = Date.now(); this.dial(); } }
     } else if (this.everConnected || !this.host) {
       if (this.everConnected) this.setStatus('lost');
-      if (!this.host && (now || Date.now() - (this.lastDial || 0) > 4000)) { this.lastDial = Date.now(); this.dial(); }
+      // one attempt at a time: a connection can take several seconds to open
+      if (!this.host && (now && Date.now() - (this.lastDial || 0) > 2500 || Date.now() - (this.lastDial || 0) > 9000)) { this.lastDial = Date.now(); this.dial(); }
     }
   }
 
