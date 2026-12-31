@@ -1,5 +1,5 @@
 // Offline cache for the installed app. Written by tools/build-sw.mjs: do not edit by hand.
-const VERSION = 'hexmarch-0.2.0';
+const VERSION = 'hexmarch-0.3.0';
 const SHELL = [
  "./",
  "assets/art/banner-horde.jpg",

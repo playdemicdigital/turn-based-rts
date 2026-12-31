@@ -6,19 +6,20 @@ mages, orcs and goblins across floating hexagon islands.
 **Play:** https://playdemicdigital.github.io/turn-based-rts/ (on a phone: open it in the browser and
 choose "Add to Home Screen" to install it as an app).
 
-- **Conquest**: capture villages for gold, train troops, destroy the enemy stronghold (15-25 minutes).
+- **Skirmish**: four heroes a side, the last squad standing wins (about 10 minutes).
 - **Campaign** of 16 stages, free battles against bots (easy, normal, hard), and **1 v 1 online**
   against a friend through a room link.
 - **RPG progress**: eight heroes with levels, two skills and a passive each (three ranks), gear in
-  three slots with five rarities, chests, item upgrades and lasting warband upgrades. Progress counts
+  three slots with five rarities, chests and item upgrades. Progress counts
   everywhere, also against friends. It is stored on the device; Settings has a save code to move it.
 
 ## Switched off, kept for later
 
-- **Skirmish** (four heroes a side, last squad standing, about 10 minutes) is not offered in the
-  menus. Its rules, maps, bot and old campaign stages are all still in the code: set `SKIRMISH` to
-  `true` in `js/config.js` to show it again in the Battle and Friend screens, and see
-  `STAGES_WITH_SKIRMISH` in `js/sim/progression.js` for the campaign that mixed both modes.
+- **Conquest** (capture villages for gold, train troops, destroy the enemy stronghold; 15 to 25
+  minutes) is not offered in the menus. Its rules, maps, bot and its own sixteen campaign stages
+  (`STAGES_CONQUEST` in `js/sim/progression.js`) are all still in the code: add `'conquest'` to
+  `MODES` in `js/config.js` to show it again in the Battle and Friend screens, with the Armory's
+  warband upgrades. The campaign is the one for the first entry of `MODES`.
 - **Counter-attacks** (a unit that survives a basic attack striking back at once) are off:
   `RULES.counter` in `js/sim/data.js`. Nobody strikes back during the attacker's turn.
 
@@ -73,11 +74,11 @@ Tests:
 
 ```
 node tools/tests/fuzz.mjs 200          # random legal play: rules never break, two copies stay in step
-node tools/tests/bots.mjs 20           # bot against bot: games finish, balance by side, level and turn order
-node tools/tests/bots.mjs 10 stages    # every campaign stage with a stand-in player at the stage's level
-node tools/tests/bots.mjs 120 heroes   # how often each hero is on the winning side in Conquest
+node tools/tests/bots.mjs 40           # bot against bot: games finish, balance by side, level and turn order
+node tools/tests/bots.mjs 40 stages    # every campaign stage with a stand-in player at the stage's level
+node tools/tests/bots.mjs 2000 heroes  # how often each hero is on the winning side
 node tools/tests/online.cjs skirmish   # two browsers play an online match through a local PeerJS server
-                                       # (the short mode keeps this test quick; `conquest` works too)
+                                       # (`conquest --max=110` checks the first 110 commands of that mode)
 ```
 
 ## Credits

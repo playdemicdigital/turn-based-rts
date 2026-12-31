@@ -80,9 +80,10 @@ export function heroStats(spec) {
 
 const TROOP_CLASS = (type) => { const d = UNITS[type]; return d.mounted ? 'cavalry' : d.kind === 'ranged' ? 'ranged' : d.siege ? 'heavy' : 'infantry'; };
 
-export function troopStats(type, level, upgrades = {}) {
+/** @param power an extra multiplier for a campaign squad's troops (1 = an ordinary troop of that level) */
+export function troopStats(type, level, upgrades = {}, power = 1) {
   const d = UNITS[type];
-  const m = 1 + RULES.troopLevelScale * (level - 1) + 0.06 * (upgrades[TROOP_CLASS(type)] || 0);
+  const m = (1 + RULES.troopLevelScale * (level - 1) + 0.06 * (upgrades[TROOP_CLASS(type)] || 0)) * power;
   return {
     maxHp: Math.round(d.hp * m), atk: Math.round(d.atk * m), def: Math.round(d.def * (1 + (m - 1) * 0.5)),
     mov: d.mov, rmin: d.rmin, rmax: d.rmax, crit: RULES.baseCrit, lifesteal: 0,
@@ -115,7 +116,7 @@ export function createGame(setup) {
   };
   // a squad is mostly heroes; campaign opponents may also field plain troops or monsters
   const squad = mode === 'conquest' ? 3 : 6;
-  const entry = (h) => (UNITS[h?.type] && !UNITS[h.type].hero ? { type: h.type, level: clamp(Math.floor(+h.level || 1), 1, MAX_LEVEL) } : sanitizeHero(h));
+  const entry = (h) => (UNITS[h?.type] && !UNITS[h.type].hero ? { type: h.type, level: clamp(Math.floor(+h.level || 1), 1, MAX_LEVEL), power: clamp(+h.power || 1, 0.5, 3) } : sanitizeHero(h));
   setup.players.slice(0, 2).forEach((p, i) => {
     const heroes = (p.heroes || []).slice(0, squad).map(entry);
     if (!heroes.length) heroes.push(sanitizeHero({ type: 'knight' }));
@@ -142,7 +143,7 @@ export function createGame(setup) {
     pl.heroes.forEach((spec, slot) => {
       const [q, r] = map.spawns[i][slot] || map.spawns[i][0];
       if (UNITS[spec.type].hero) newUnit(state, spec.type, i, q, r, heroStats(spec), { lvl: spec.level, ranks: spec.ranks, slot });
-      else newUnit(state, spec.type, i, q, r, troopStats(spec.type, spec.level, pl.upgrades), { lvl: spec.level, slot });
+      else newUnit(state, spec.type, i, q, r, troopStats(spec.type, spec.level, pl.upgrades, spec.power), { lvl: spec.level, slot });
     });
   });
   for (const c of map.camps) {

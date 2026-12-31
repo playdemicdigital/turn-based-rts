@@ -263,25 +263,29 @@ export function nextCommand(state, level = 'normal') {
     const fragile = UNITS[u.type].kind !== 'melee';
     const spots = u.moved ? [{ q: u.q, r: u.r, cost: 0 }] : [...reachable(state, u).values()].filter((n) => n.stop);
     const here = g ? dist(u.q, u.r, g.q, g.r) : 0;
+    // ---- what a spot is worth by itself ----
+    const spotValue = (q, r) => {
+      const t = tileAt(state, q, r);
+      let s = -(threatAt(state, u, q, r, ctx.threats) / u.maxHp) * worth(u) * caution * (fragile ? 1.25 : 0.85);
+      if (t.t === T.FOREST) s += 1.2;
+      if (t.h > 1 && fragile) s += 1.5;
+      if (g) {
+        const d = dist(q, r, g.q, g.r);
+        const want = g.village || state.mode !== 'conquest' && !fragile ? 0 : fragile ? Math.min(u.rmax, d) : 1;
+        s += (here - Math.max(d, want)) * g.w;
+      }
+      if (state.chests.some((c) => c.q === q && c.r === r)) s += state.mode === 'conquest' ? 9 : 7;
+      const b = buildingAt(state, q, r);
+      if (b && b.kind === 'village' && b.owner === me && u.hp < u.maxHp * 0.6) s += 3;
+      return s;
+    };
+    // Every spot is judged against staying put. A unit that is already in danger where it stands
+    // gains nothing by waiting there: it closes in or pulls back instead of being shot at.
+    const stay = Math.min(0, spotValue(u.q, u.r));
+    const place = (q, r) => spotValue(q, r) - stay;
     for (const pos of spots) {
       const moved = pos.cost > 0;
       const moveCmd = moved ? [{ t: 'move', u: u.id, q: pos.q, r: pos.r }] : [];
-      // ---- what the spot itself is worth ----
-      const place = (q, r) => {
-        const t = tileAt(state, q, r);
-        let s = -(threatAt(state, u, q, r, ctx.threats) / u.maxHp) * worth(u) * caution * (fragile ? 1.25 : 0.85);
-        if (t.t === T.FOREST) s += 1.2;
-        if (t.h > 1 && fragile) s += 1.5;
-        if (g) {
-          const d = dist(q, r, g.q, g.r);
-          const want = g.village || state.mode !== 'conquest' && !fragile ? 0 : fragile ? Math.min(u.rmax, d) : 1;
-          s += (here - Math.max(d, want)) * g.w;
-        }
-        if (state.chests.some((c) => c.q === q && c.r === r)) s += state.mode === 'conquest' ? 9 : 7;
-        const b = buildingAt(state, q, r);
-        if (b && b.kind === 'village' && b.owner === me && u.hp < u.maxHp * 0.6) s += 3;
-        return s;
-      };
       const base = place(pos.q, pos.r);
       const ghost = moved ? { ...u, q: pos.q, r: pos.r } : u;
 

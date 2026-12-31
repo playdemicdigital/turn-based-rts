@@ -13,8 +13,14 @@ import { sfx, music, setVolumes } from '../audio.js';
 import { exportCode, importCode } from '../save.js';
 import { BUILD, HOSTED_URL, MODES } from '../config.js';
 
-const modeName = (mode) => (mode === 'conquest' ? 'Conquest' : 'Skirmish');
+// What the menus say about each match type. Which of them are offered is MODES in js/config.js.
+const MODE_INFO = {
+  skirmish: { name: 'Skirmish', art: 'mode-skirmish', short: 'Squad against squad · about 10 min', blurb: 'Your four heroes against the enemy squad. The last side standing wins. A battle takes about 10 minutes.' },
+  conquest: { name: 'Conquest', art: 'mode-conquest', short: 'Villages, gold, troops, strongholds · 15-25 min', blurb: 'Capture villages for gold, train troops and destroy the enemy stronghold. A match takes 15 to 25 minutes.' },
+};
+const modeName = (mode) => MODE_INFO[mode].name;
 const manyModes = MODES.length > 1;
+const offers = (mode) => MODES.includes(mode);
 
 const root = () => $('screen');
 const coin = () => h('img.coin', { src: art('coin'), alt: 'gold' });
@@ -81,9 +87,9 @@ function stageSheet(app, i) {
   const s = STAGES[i], p = app.profile;
   const squad = p.squad[s.mode];
   const m = modal([
-    h('div.modeart', { style: bg(s.mode === 'conquest' ? 'mode-conquest' : 'mode-skirmish') }, h('h3', `${i + 1}. ${s.name}`)),
+    h('div.modeart', { style: bg(MODE_INFO[s.mode].art) }, h('h3', `${i + 1}. ${s.name}`)),
     h('p', s.text),
-    h('p.dim', s.mode === 'conquest' ? 'Conquest: capture villages for gold, train troops, destroy the enemy stronghold.' : 'Skirmish: your four heroes against the enemy squad. Last side standing wins.'),
+    h('p.dim', `${manyModes ? `${modeName(s.mode)}: ` : ''}${MODE_INFO[s.mode].blurb}`),
     h('div.lbl', `Enemy (level ${s.lvl}, ${s.bot})`),
     h('div.faces', s.squad.map((t) => face(t, '.sm'))),
     h('div.lbl', 'Your squad'),
@@ -114,15 +120,15 @@ export function battle(app, opt = {}) {
   const draw = () => {
     put(clear(body),
       manyModes ? h('div.modes', MODES.map((mode) => h(`button.modecard${cfg.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { sfx('ui_tap'); cfg.mode = mode; draw(); } },
-        h('b', modeName(mode)), h('small', mode === 'conquest' ? 'Villages, gold, troops, strongholds · 15-25 min' : 'Squad against squad · about 10 min'))))
-        : [h('div.modeart', { style: bg('mode-conquest') }, h('h3', 'Conquest')), h('p.dim', 'Capture villages for gold, train troops and destroy the enemy stronghold. A match takes 15 to 25 minutes.')],
+        h('b', modeName(mode)), h('small', MODE_INFO[mode].short))))
+        : [h('div.modeart', { style: bg(MODE_INFO[cfg.mode].art) }, h('h3', modeName(cfg.mode))), h('p.dim', MODE_INFO[cfg.mode].blurb)],
       h('div.lbl', 'Bot difficulty'),
       h('div.seg', ['easy', 'normal', 'hard'].map((lv) => h(`button${cfg.level === lv ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); cfg.level = lv; draw(); } }, lv[0].toUpperCase() + lv.slice(1)))),
       h('div.lbl', 'Your squad'),
       h('div.faces', p.squad[cfg.mode].map((t) => h('div.fwrap', face(t, '.sm'), h('small', `Lv ${p.heroes[t].level}`))), btn('btn.small.ghost', 'Change', () => squadPicker(app, cfg.mode, () => app.go('battle')))),
-      cfg.mode === 'conquest' ? bannerRow(app) : null,
-      h('div.lbl', 'Enemy'),
-      h('div.seg', Object.entries(BANNERS).map(([id, b]) => h(`button${cfg.foe === id ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); cfg.foe = id; draw(); } }, b.name))),
+      // the troop sets only exist in Conquest; in a Skirmish the bot brings four heroes of its own
+      cfg.mode === 'conquest' ? [bannerRow(app), h('div.lbl', 'Enemy'),
+        h('div.seg', Object.entries(BANNERS).map(([id, b]) => h(`button${cfg.foe === id ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); cfg.foe = id; draw(); } }, b.name)))] : null,
       btn('btn.primary.wide.tall', 'Start battle', () => app.startCustom(cfg)),
     );
   };
@@ -227,8 +233,10 @@ function gearPicker(app, heroId, slot) {
 // ---------------------------------------------------------------------------------------------
 export function armory(app, tab = app.armoryTab || 'chests') {
   const p = app.profile;
+  // the warband upgrades strengthen Conquest troops, so their tab is only there with that mode
+  if (tab === 'warband' && !offers('conquest')) tab = 'chests';
   app.armoryTab = tab;
-  const tabs = h('div.seg.tabs', [['chests', 'Chests'], ['items', `Items (${p.items.length})`], ['warband', 'Warband']].map(([id, label]) => h(`button${tab === id ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); app.go('armory', id); } }, label)));
+  const tabs = h('div.seg.tabs', [['chests', 'Chests'], ['items', `Items (${p.items.length})`], ...(offers('conquest') ? [['warband', 'Warband']] : [])].map(([id, label]) => h(`button${tab === id ? '.on' : ''}`, { type: 'button', onclick: () => { sfx('ui_tap'); app.go('armory', id); } }, label)));
   let body;
   if (tab === 'chests') {
     body = h('div.chests', Object.entries(CHESTS).map(([id, c]) => {
@@ -362,9 +370,11 @@ export function help(app, inBattle = false) {
     h('h4', 'The basics'), h('p', 'Tap one of your units, then tap a lit tile to move or an enemy to attack. Tap the same spot again (or Confirm) to do it. Each unit can move once and act once per turn; acting ends its turn. Press End Turn when you are done.'),
     h('h4', 'Fighting'), h('p', 'An attack is never answered on the spot: the enemy hits back on its own turn, so strike first and strike together. Forest gives 25% cover, high ground adds 15% damage and a tile of range for shooters. The numbers shown before you confirm are what the attack will do.'),
     h('h4', 'Heroes'), h('p', 'Heroes have two skills with cooldowns and a passive. They earn experience in every battle, gain a skill point each level, and wear a weapon, armour and a trinket from chests.'),
-    manyModes ? [h('h4', 'Skirmish'), h('p', 'Four heroes a side. Defeat the whole enemy squad. Chests on the middle line heal and empower whoever grabs them, and give a chest after the battle.')] : null,
-    h('h4', 'Conquest'), h('p', 'Capture villages (move on, then Capture) for 7 gold a turn. Tap your stronghold or a village to train troops. Fallen heroes return after 4 turns. Destroy the enemy stronghold to win; a stronghold with enemies at its walls cannot train. The side that moves second starts with 10 extra gold. If the rounds run out, the side with more points wins: the health left in your stronghold plus a tenth of all the gold you earned.'),
-    h('h4', 'Monsters'), h('p', 'The skeletons and the golem guard chests. At the end of every round each one strikes the nearest unit within 3 tiles, harder when it stands next to it.'),
+    offers('skirmish') ? [h('h4', manyModes ? 'Skirmish' : 'Winning a battle'), h('p', 'Four heroes a side. Defeat the whole enemy squad to win. The two chests on the middle line heal whoever grabs them and make them hit harder for two turns, and give you a chest after the battle. If the 25 rounds run out, the side with more points wins: 100 for every unit at full health, less as it is hurt.')] : null,
+    offers('conquest') ? [
+      h('h4', 'Conquest'), h('p', 'Capture villages (move on, then Capture) for 7 gold a turn. Tap your stronghold or a village to train troops. Fallen heroes return after 4 turns. Destroy the enemy stronghold to win; a stronghold with enemies at its walls cannot train. The side that moves second starts with 10 extra gold. If the rounds run out, the side with more points wins: the health left in your stronghold plus a tenth of all the gold you earned.'),
+      h('h4', 'Monsters'), h('p', 'The skeletons and the golem guard chests. At the end of every round each one strikes the nearest unit within 3 tiles, harder when it stands next to it.'),
+    ] : null,
     h('h4', 'Playing a friend'), h('p', 'Open "Friend" on the hosted game, create a room and send the link. Your heroes fight with their real levels and gear.'),
   ];
   if (inBattle) { const m = modal([h('h3', 'How to play'), h('div.help', body), btn('btn.wide', 'Got it', () => m.close())]); return; }
@@ -411,7 +421,7 @@ export function friend(app) {
       h('div.versus', h('div', h('b', me.name), h('small', room.host ? 'Blue · host' : 'Red')), h('em', 'VS'), h('div', h('b', peer.name), h('small', room.host ? 'Red' : 'Blue · host'))),
       manyModes ? [h('div.lbl', 'Mode'),
         h('div.modes', MODES.map((mode) => h(`button.modecard${st.mode === mode ? '.on' : ''}`, { type: 'button', style: bg(`mode-${mode}`), onclick: () => { if (!room.host) { toast('The host chooses the mode'); return; } sfx('ui_tap'); app.setRoomMode(mode); } }, h('b', modeName(mode)), h('small', mode === 'conquest' ? '15-25 min' : 'about 10 min'))))]
-        : h('p.dim', 'Conquest: capture villages, train troops, destroy the stronghold. About 15 to 25 minutes.'),
+        : h('p.dim', MODE_INFO[st.mode]?.blurb),
       h('div.lbl', 'Your squad'),
       h('div.faces', me.squad[st.mode].map((t) => h('div.fwrap', face(t, '.sm'), h('small', `Lv ${me.heroes[t].level}`))), btn('btn.small.ghost', 'Change', () => squadPicker(app, st.mode, () => { app.sendLoadout(); app.go('friend'); }))),
       st.mode === 'conquest' ? bannerRow(app) : null,

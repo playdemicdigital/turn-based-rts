@@ -4,6 +4,7 @@
 import { UNITS, HERO_IDS } from './data.js';
 import { makeRng } from './rng.js';
 import { MAX_LEVEL } from './game.js';
+import { MODES } from '../config.js';
 
 export const START_HEROES = ['knight', 'ranger', 'mage', 'cleric'];
 export const SLOTS = ['weapon', 'armor', 'trinket'];
@@ -217,11 +218,35 @@ export function openChest(profile, kind, seed) {
 // campaign
 // ---------------------------------------------------------------------------------------------
 // squad entries are hero ids or troop/monster types; `lvl` is the enemy level.
-// The campaign in play: sixteen Conquest stages. The ids are what a save stores its stars under,
-// so they stay the same whatever a stage turns into. A stage's level is about the level two heroes
-// have reached by then when every stage before it was won once (node tools/tests/bots.mjs 8 stages
-// shows how a stand-in player fares).
-export const STAGES = [
+// There is one campaign of sixteen stages for each match type, with the same ids, names and hero
+// unlocks: the ids are what a save stores its stars under, so they stay the same whatever a stage
+// turns into. A stage's level is about the level the player's heroes have reached by then when
+// every stage before it was won once (node tools/tests/bots.mjs 40 stages shows how a stand-in
+// player fares).
+
+// Skirmish: the player's four heroes against a squad of up to six.
+export const STAGES_SKIRMISH = [
+  { id: 's1', name: 'Goblin Raid', mode: 'skirmish', lvl: 1, bot: 'easy', banner: 'horde', troopPower: 1.3, squad: ['grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'Raiders have crossed the Valemark border. Drive them off.', seed: 11 },
+  { id: 's2', name: 'First Banner', mode: 'skirmish', lvl: 1, bot: 'easy', banner: 'horde', troopPower: 1.6, squad: ['grunt', 'grunt', 'gobarcher', 'gobarcher', 'wolfrider'], text: 'A bigger warband has planted its banner on the border road. Tear it down.', seed: 23 },
+  { id: 's3', name: 'The Exile', mode: 'skirmish', lvl: 2, bot: 'easy', banner: 'horde', troopPower: 1.9, boss: 'berserker', squad: ['berserker', 'grunt', 'grunt', 'gobarcher'], text: 'An orc champion blocks the pass. Beat him and he may respect you enough to join.', seed: 31, unlock: 'berserker' },
+  { id: 's4', name: 'River Crossing', mode: 'skirmish', lvl: 3, bot: 'normal', banner: 'horde', troopPower: 2.0, squad: ['shaman', 'grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'A horde warband holds the only ford for miles.', seed: 47 },
+  { id: 's5', name: 'Bone Field', mode: 'skirmish', lvl: 4, bot: 'normal', banner: 'horde', troopPower: 2.2, squad: ['skeleton', 'skeleton', 'skeleton', 'skeleton', 'golem'], text: 'An old battlefield that refuses to stay buried.', seed: 53 },
+  { id: 's6', name: 'Shadows', mode: 'skirmish', lvl: 4, bot: 'normal', banner: 'kingdom', troopPower: 2.1, boss: 'rogue', squad: ['rogue', 'bowman', 'bowman', 'footman', 'footman'], text: 'Someone has been thinning the patrols. Catch her if you can.', seed: 61, unlock: 'rogue' },
+  { id: 's7', name: 'Ashfang Outpost', mode: 'skirmish', lvl: 5, bot: 'normal', banner: 'horde', troopPower: 1.75, squad: ['berserker', 'shaman', 'grunt', 'gobarcher', 'gobarcher'], text: 'The garrison of an outpost on the road into the Ashfang hills comes out to meet you.', seed: 79 },
+  { id: 's8', name: 'Troll Bridge', mode: 'skirmish', lvl: 5, bot: 'normal', banner: 'horde', troopPower: 1.65, squad: ['troll', 'troll', 'gobarcher', 'gobarcher', 'grunt'], text: 'The toll is two gold or one arm. They are not fussy which.', seed: 83 },
+  { id: 's9', name: 'The Hexer', mode: 'skirmish', lvl: 6, bot: 'normal', banner: 'horde', troopPower: 1.75, boss: 'shaman', squad: ['shaman', 'berserker', 'wolfrider', 'wolfrider', 'gobarcher'], text: 'A goblin shaman is selling curses to both sides. Make him pick one.', seed: 97, unlock: 'shaman' },
+  { id: 's10', name: 'Siege Lines', mode: 'skirmish', lvl: 6, bot: 'normal', banner: 'kingdom', troopPower: 2.0, squad: ['engineer', 'knight', 'footman', 'bowman', 'bowman'], text: 'A rebel lord has dug in behind powder kegs and a wall of shields.', seed: 101 },
+  { id: 's11', name: 'Mirror Company', mode: 'skirmish', lvl: 7, bot: 'hard', banner: 'kingdom', gear: 0.55, squad: ['knight', 'ranger', 'mage', 'cleric'], text: 'A rival free company wants your contracts. All of them.', seed: 113 },
+  { id: 's12', name: 'Powder and Steel', mode: 'skirmish', lvl: 7, bot: 'hard', banner: 'kingdom', troopPower: 1.6, boss: 'engineer', squad: ['engineer', 'knight', 'champion', 'champion', 'bowman'], text: 'The rebel lord\'s dwarf engineer is open to a better offer, after a fair fight.', seed: 127, unlock: 'engineer' },
+  { id: 's13', name: 'The Long March', mode: 'skirmish', lvl: 7, bot: 'hard', banner: 'horde', troopPower: 1.8, squad: ['rogue', 'berserker', 'shaman', 'wolfrider', 'wolfrider'], text: 'Deep in Ashfang country, a hunting party has picked up your trail.', seed: 131 },
+  { id: 's14', name: 'Warlord\'s Guard', mode: 'skirmish', lvl: 8, bot: 'hard', banner: 'horde', squad: ['berserker', 'shaman', 'rogue', 'engineer'], text: 'The warlord\'s chosen four stand between you and the gates.', seed: 149 },
+  { id: 's15', name: 'Ashfang Gates', mode: 'skirmish', lvl: 8, bot: 'hard', banner: 'horde', troopPower: 1.5, squad: ['shaman', 'berserker', 'rogue', 'troll', 'troll'], text: 'The last defenders of the horde\'s fortress. Break them.', seed: 157 },
+  { id: 's16', name: 'The Warchief', mode: 'skirmish', lvl: 9, bot: 'hard', banner: 'horde', troopPower: 1.3, gear: 0.65, boss: 'berserker', squad: ['berserker', 'shaman', 'rogue', 'engineer', 'troll'], text: 'He has been waiting for someone worth the trouble.', seed: 163 },
+];
+
+// Conquest: villages, gold, troops and strongholds. Not in play while 'conquest' is left out of
+// MODES in js/config.js; kept for when the mode comes back.
+export const STAGES_CONQUEST = [
   { id: 's1', name: 'Goblin Raid', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', troopBonus: 0, squad: ['grunt', 'gobarcher'], text: 'Raiders have built a war camp across the river. Take the villages, train a few troops and burn it down.', seed: 11 },
   { id: 's2', name: 'First Banner', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', squad: ['berserker'], text: 'This camp has a champion of its own. Hold more villages than he does and the gold will do the rest.', seed: 23 },
   { id: 's3', name: 'The Exile', mode: 'conquest', lvl: 2, bot: 'easy', banner: 'horde', boss: 'berserker', squad: ['berserker'], text: 'An orc champion holds the pass. Break his camp and he may respect you enough to join.', seed: 31, unlock: 'berserker' },
@@ -240,44 +265,28 @@ export const STAGES = [
   { id: 's16', name: 'The Warchief', mode: 'conquest', lvl: 9, bot: 'hard', banner: 'horde', boss: 'berserker', squad: ['berserker', 'shaman'], text: 'He has been waiting for someone worth the trouble.', seed: 163 },
 ];
 
-// The campaign as it was while Skirmish was part of the game (ten of its stages were squad
-// skirmishes). Nothing uses it now: it is kept for when the mode comes back (see SKIRMISH in
-// js/config.js).
-export const STAGES_WITH_SKIRMISH = [
-  { id: 's1', name: 'Goblin Raid', mode: 'skirmish', lvl: 1, bot: 'easy', banner: 'horde', troopBonus: 0, squad: ['grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'Raiders have crossed the Valemark border. Drive them off.', seed: 11 },
-  { id: 's2', name: 'First Banner', mode: 'conquest', lvl: 1, bot: 'easy', banner: 'horde', squad: ['berserker'], text: 'Take the villages, raise an army and burn the war camp.', seed: 23 },
-  { id: 's3', name: 'The Exile', mode: 'skirmish', lvl: 3, bot: 'easy', banner: 'horde', boss: 'berserker', squad: ['berserker', 'grunt', 'grunt', 'gobarcher', 'gobarcher'], text: 'An orc champion blocks the pass. Beat him and he may respect you enough to join.', seed: 31, unlock: 'berserker' },
-  { id: 's4', name: 'River Crossing', mode: 'conquest', lvl: 4, bot: 'normal', banner: 'horde', squad: ['shaman', 'berserker'], text: 'Three bridges, one river, and a horde on the far bank.', seed: 47 },
-  { id: 's5', name: 'Bone Field', mode: 'skirmish', lvl: 5, bot: 'normal', banner: 'horde', squad: ['skeleton', 'skeleton', 'skeleton', 'skeleton', 'golem', 'skeleton'], text: 'An old battlefield that refuses to stay buried.', seed: 53 },
-  { id: 's6', name: 'Shadows', mode: 'skirmish', lvl: 6, bot: 'normal', banner: 'kingdom', boss: 'rogue', squad: ['rogue', 'bowman', 'bowman', 'footman', 'footman'], text: 'Someone has been thinning the patrols. Catch her if you can.', seed: 61, unlock: 'rogue' },
-  { id: 's7', name: 'Ashfang Outpost', mode: 'conquest', lvl: 7, bot: 'normal', banner: 'horde', squad: ['berserker', 'shaman'], text: 'A fortified outpost guards the road into the Ashfang hills.', seed: 79 },
-  { id: 's8', name: 'Troll Bridge', mode: 'skirmish', lvl: 8, bot: 'normal', banner: 'horde', squad: ['troll', 'troll', 'gobarcher', 'gobarcher', 'shaman', 'grunt'], text: 'The toll is two gold or one arm. They are not fussy which.', seed: 83 },
-  { id: 's9', name: 'The Hexer', mode: 'skirmish', lvl: 9, bot: 'normal', banner: 'horde', boss: 'shaman', squad: ['shaman', 'wolfrider', 'wolfrider', 'grunt', 'troll', 'gobarcher'], text: 'A goblin shaman is selling curses to both sides. Make him pick one.', seed: 97, unlock: 'shaman' },
-  { id: 's10', name: 'Siege Lines', mode: 'conquest', lvl: 10, bot: 'hard', banner: 'kingdom', squad: ['engineer', 'knight'], text: 'A rebel lord has dug in behind stone walls and powder kegs.', seed: 101 },
-  { id: 's11', name: 'Mirror Company', mode: 'skirmish', lvl: 11, bot: 'hard', banner: 'kingdom', squad: ['knight', 'ranger', 'mage', 'cleric'], text: 'A rival free company wants your contracts. All of them.', seed: 113 },
-  { id: 's12', name: 'Powder and Steel', mode: 'skirmish', lvl: 12, bot: 'hard', banner: 'kingdom', boss: 'engineer', squad: ['engineer', 'champion', 'champion', 'bowman', 'bowman', 'lancer'], text: 'The rebel lord\'s dwarf engineer is open to a better offer, after a fair fight.', seed: 127, unlock: 'engineer' },
-  { id: 's13', name: 'The Long March', mode: 'conquest', lvl: 13, bot: 'hard', banner: 'horde', squad: ['rogue', 'berserker'], text: 'Deep in Ashfang country, far from any friendly wall.', seed: 131 },
-  { id: 's14', name: 'Warlord\'s Guard', mode: 'skirmish', lvl: 14, bot: 'hard', banner: 'horde', squad: ['berserker', 'shaman', 'rogue', 'engineer'], text: 'The warlord\'s chosen four stand between you and the gates.', seed: 149 },
-  { id: 's15', name: 'Ashfang Gates', mode: 'conquest', lvl: 15, bot: 'hard', banner: 'horde', squad: ['shaman', 'berserker'], text: 'The last fortress of the horde. Break it.', seed: 157 },
-  { id: 's16', name: 'The Warchief', mode: 'skirmish', lvl: 17, bot: 'hard', banner: 'horde', boss: 'berserker', squad: ['berserker', 'troll', 'troll', 'shaman', 'wolfrider', 'gobarcher'], text: 'He has been waiting for someone worth the trouble.', seed: 163 },
-];
+/** The campaign in play: the one for the first match type the menus offer. */
+export const STAGES = MODES[0] === 'conquest' ? STAGES_CONQUEST : STAGES_SKIRMISH;
 
 export function stageUnlocked(profile, index) { return index === 0 || !!profile.stages[STAGES[index - 1].id]; }
 
 /** The opponent of a campaign stage, as a createGame player. */
 export function stagePlayer(stage) {
   const conquest = stage.mode === 'conquest';
-  // how good the enemy heroes' gear is, by difficulty (a Conquest enemy also has an army)
-  const quality = conquest ? { easy: 0.5, normal: 0.6, hard: 0.7 }[stage.bot] : { easy: 0.6, normal: 0.95, hard: 1.15 }[stage.bot];
-  const bonus = stage.troopBonus ?? (conquest ? 0 : 2);              // skirmish troops fight above their level
+  // how good the enemy heroes' gear is, by difficulty
+  const quality = stage.gear ?? (conquest ? { easy: 0.5, normal: 0.6, hard: 0.7 }[stage.bot] : { easy: 0.5, normal: 0.65, hard: 0.75 }[stage.bot]);
+  const bonus = stage.troopBonus ?? 0;                              // troop levels above the stage's
+  // Plain troops are no match for heroes of the same level, so a Skirmish stage can make its
+  // troops tougher (troopPower multiplies their health, attack and, by half, defence)
+  const power = stage.troopPower ?? 1;
   const boss = (type) => stage.boss === type;
-  // a boss is a level or two above the stage and better equipped
-  const lift = conquest ? (stage.bot === 'easy' ? 0 : 1) : 2, edge = conquest ? 1.1 : 1.25;
+  // a boss is a level above the stage and better equipped
+  const lift = stage.bot === 'easy' ? 0 : 1, edge = conquest ? 1.1 : 1.15;
   const heroes = stage.squad.map((type) => (UNITS[type].hero
     ? botHero(type, stage.lvl + (boss(type) ? lift : 0), quality * (boss(type) ? edge : 1))
-    : { type, level: Math.min(MAX_LEVEL, stage.lvl + bonus) }));
-  // warband upgrades: none for a Conquest enemy, so the player's own upgrades are a real edge
-  const rank = stage.bot === 'easy' || conquest ? 0 : Math.min(4, Math.floor(stage.lvl / (stage.bot === 'hard' ? 5 : 6)));
+    : { type, level: Math.min(MAX_LEVEL, stage.lvl + bonus), power }));
+  // warband upgrades: none for a campaign enemy, so the player's own progress is a real edge
+  const rank = 0;
   return { name: stage.banner === 'horde' ? 'Ashfang Horde' : 'Rebel Company', banner: stage.banner, bot: stage.bot, heroes, upgrades: { infantry: rank, ranged: rank, cavalry: rank, heavy: rank, treasury: rank, masonry: rank } };
 }
 

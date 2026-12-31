@@ -1,7 +1,7 @@
 {
   "name": "Hexmarch",
   "short_name": "Hexmarch",
-  "description": "Turn-based fantasy battles on floating hexagon islands: capture villages, train troops and bring down the enemy stronghold, against bots or a friend online, with heroes that level up and collect gear.",
+  "description": "Turn-based fantasy battles on floating hexagon islands: four heroes a side, the last squad standing wins, against bots or a friend online, with heroes that level up and collect gear.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

@@ -190,7 +190,7 @@ export function results(app, r, state) {
       h('div.rhead', title, why, stars, unlock),
       h('div.rmain',
         h('div.rlbl', 'Rewards'), put(h('div.rwlist'), goldTile, gemTile, chestTiles),
-        rows.length ? [h('div.rlbl', 'Heroes'), h('div.xplist', rows.map((row) => row.el))] : null,
+        rows.length ? [h('div.rlbl', 'Heroes'), h(`div.xplist${rows.length > 2 ? '.many' : ''}`, rows.map((row) => row.el))] : null,
         buttons))),
     hint);
   clear(root).append(el);

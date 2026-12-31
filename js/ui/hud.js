@@ -60,7 +60,10 @@ export class Hud {
       el.score.hidden = false;
     } else {
       const count = (p) => unitsOf(st, p).length;
-      el.score.replaceChildren(h(`div.srow.t${me}`, h('span', 'You'), h('em', `⚔ ${count(me)}`)), h(`div.srow.t${me === 0 ? 1 : 0}`, h('span', st.players[me === 0 ? 1 : 0].name), h('em', `⚔ ${count(me === 0 ? 1 : 0)}`)));
+      // units left, and points for the health they have left in all (100 for a unit at full health):
+      // the points decide a battle that runs out of rounds
+      const row = (p) => h(`div.srow.t${p}`, h('span', p === me ? 'You' : st.players[p].name), h('em', `⚔ ${count(p)} · ${Math.round(scoreOf(st, p) / 10)} pts`));
+      el.score.replaceChildren(row(me), row(me === 0 ? 1 : 0));
       el.score.hidden = false;
     }
     el.end.disabled = !mine || m.busy;
